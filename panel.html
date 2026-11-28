@@ -500,10 +500,16 @@ $('#fSet').onsubmit = async e => {
 function startOfDay(){ const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
 const ts = o => new Date(o.created_at).getTime();
 async function loadOrders(){
-  const since = new Date(Date.now() - 24*3600e3).toISOString();
-  const { data: rows, error } = await db.from('orders').select('*, order_items(*)')
-    .gte('created_at', since).order('created_at', { ascending: true });
+  // Solo los pedidos de hoy + los que siguen activos de antes (ahorra datos)
+  const hoyISO = new Date(startOfDay()).toISOString();
+  const [a, b] = await Promise.all([
+    db.from('orders').select('*, order_items(*)').gte('created_at', hoyISO).order('created_at', { ascending: true }),
+    db.from('orders').select('*, order_items(*)').lt('created_at', hoyISO)
+      .in('estado', ['por_confirmar','nuevo','preparando','listo']).order('created_at', { ascending: true })
+  ]);
+  const error = a.error || b.error;
   if (error){ toast('Error cargando pedidos'); console.error(error); return; }
+  const rows = [...b.data, ...a.data];
   const hoy = startOfDay();
   const data = rows.filter(o => ['por_confirmar','nuevo','preparando','listo'].includes(o.estado) || ts(o) >= hoy);
   const prev = new Set(P.orders.map(o => o.id));
@@ -625,9 +631,11 @@ function subscribe(){
     .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
       clearTimeout(reloadT); reloadT = setTimeout(loadOrders, 600); // esperar a que se guarden las líneas del pedido
     })
-    .subscribe(st => { $('#stLive').textContent = st === 'SUBSCRIBED' ? '🟢 En vivo' : '🟠 Reconectando…'; });
+    .subscribe(st => { P.live = st; $('#stLive').textContent = st === 'SUBSCRIBED' ? '🟢 En vivo' : '🟠 Reconectando…'; });
   // respaldo por si se corta el tiempo real
-  setInterval(() => { if (started) loadOrders(); }, 30000);
+  // Respaldo: cada 30 s solo si el tiempo real está caído; si no, cada 5 min
+  let tick = 0;
+  setInterval(() => { tick++; if (started && (P.live !== 'SUBSCRIBED' || tick % 10 === 0)) loadOrders(); }, 30000);
   setInterval(() => { if (started){ renderOrders(); renderMesas(); } }, 60000);
 }
 
