@@ -916,7 +916,7 @@ function genQR(){
   store.set('tl_qr_url', base);
   const n = Math.min(60, Math.max(1, Number($('#qN').value) || 1));
   const make = (url) => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); };
-  const join = (m) => { const u = new URL(base); if (m) u.searchParams.set('mesa', m); u.hash = 'menu'; return u.toString(); };
+  const join = (m) => { const u = new URL(base); if (m) u.searchParams.set('mesa', m); else u.searchParams.set('llevar', '1'); u.hash = 'menu'; return u.toString(); };
   let html = '';
   for (let i = 1; i <= n; i++){
     const url = join(String(i));

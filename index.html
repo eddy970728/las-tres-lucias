@@ -89,6 +89,14 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
 .st.on{opacity:1}
 .st.on i{background:var(--verde);border-color:var(--verde);color:var(--crema)}
 .wa{display:block;text-decoration:none;text-align:center;background:#25D366;color:#fff}
+.hero .ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-wa{display:inline-block;text-decoration:none;background:#25D366;color:#fff;padding:12px 22px;letter-spacing:1px;text-transform:uppercase;font-size:13px;font-weight:600;border:1.5px solid #25D366}
+.banner.calc{background:var(--oro);color:var(--tinta);line-height:1.4}
+.upd{font-size:12px;opacity:.6;margin-top:-6px;margin-bottom:8px}
+.wafloat{position:fixed;right:12px;bottom:18px;z-index:31;width:48px;height:48px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;font-size:26px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.calcnote{background:var(--crema2);border:1px dashed var(--oro);padding:10px 12px;font-size:14px;margin-top:6px;line-height:1.45}
+.sec2{background:transparent!important;color:var(--verde)!important;border:1.5px solid var(--verde)}
+.box a{color:var(--verde);font-weight:600}
 #trackPill{display:none;position:fixed;right:14px;top:14px;z-index:35;background:var(--terra);color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 </style>
 </head>
@@ -99,10 +107,11 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
     <h1 id="nombre">Las Tres Lucías</h1>
     <div class="orn">✦ ✦ ✦</div>
     <p class="tag">Cocina cubana &amp; tropical</p>
-    <a href="#menu" class="btn-o">Ver la carta</a>
+    <div class="ctas"><a href="#menu" class="btn-o">Ver la carta</a><a class="btn-wa wa-link" target="_blank" rel="noopener" hidden>💬 WhatsApp</a></div>
   </div>
 </header>
 <div id="bMesa" class="banner mesa" hidden></div>
+<div id="bCalc" class="banner calc" hidden>🧮 <b>¿Con antojo?</b> Toca <b>+ Añadir</b> y arma tu cuenta para saber cuánto te costaría antes de venir. Para pedir, escanea el QR de tu mesa en la cafetería.</div>
 <div id="bCerrado" class="banner cerrado" hidden>En este momento no estamos tomando pedidos por aquí. Puedes ver la carta y pedir al personal.</div>
 
 <main class="wrap">
@@ -112,6 +121,7 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
       <div class="cur"><button data-cur="CUP" class="on">CUP</button><button data-cur="USD">USD</button></div>
     </div>
     <p class="rate" id="rate"></p>
+    <p class="upd" id="upd"></p>
     <nav class="tabs" id="tabs"></nav>
     <div id="list"><p class="loading">Cargando la carta…</p></div>
   </section>
@@ -121,24 +131,43 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
       <div class="box"><h4>🕗 Horario</h4><p id="iHorario"></p></div>
       <div class="box"><h4>📍 Dirección</h4><p id="iDir"></p></div>
       <div class="box"><h4>📞 Teléfono</h4><p id="iTel"></p></div>
+      <div class="box" id="iWaBox" hidden><h4>💬 WhatsApp</h4><p>¿Dudas, reservas o encargos? <a class="wa-link" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p></div>
     </div>
   </section>
 </main>
 <footer>© Las Tres Lucías · Hecho con cariño<br><span style="font-size:12px;opacity:.75">Web creada por <b>LunaDoggyBru Studios</b></span></footer>
 
+<a class="wafloat wa-link" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" hidden>💬</a>
 <button id="trackPill"></button>
 <button id="fab" hidden></button>
 
 <!-- Carrito -->
 <div class="ov" id="ovCart">
   <div class="sheet">
-    <div class="sh"><h3>Tu pedido</h3><button class="x" data-close aria-label="Cerrar">×</button></div>
+    <div class="sh"><h3 id="cTitle">Tu pedido</h3><button class="x" data-close aria-label="Cerrar">×</button></div>
     <div class="who" id="who"></div>
     <div id="cItems"></div>
     <div class="tot" id="cTot"></div>
-    <textarea id="nota" rows="2" maxlength="300" placeholder="Nota (ej: sin cebolla, café sin azúcar)"></textarea>
-    <button class="primary" id="send">Enviar pedido</button>
-    <p class="msg" id="cMsg"></p>
+    <div id="orderBox">
+      <textarea id="nota" rows="2" maxlength="300" placeholder="Nota (ej: sin cebolla, café sin azúcar)"></textarea>
+      <button class="primary" id="send">Enviar pedido</button>
+      <p class="msg" id="cMsg"></p>
+    </div>
+    <div id="calcBox" hidden>
+      <p class="hint" style="font-size:13px;opacity:.7;margin-top:-4px">Cuenta estimada con los precios y la tasa de hoy.</p>
+      <button class="primary" id="calcPay">💳 Pagar</button>
+      <div id="calcInfo" hidden>
+        <div class="calcnote" style="margin-top:12px">
+          <b>🙏 Los pedidos en línea no están disponibles en este momento.</b><br>
+          ¡Te esperamos en la cafetería! Allí puedes pedir desde tu mesa escaneando el código QR.
+          <div style="margin-top:10px">📍 <b id="cDir"></b></div>
+          <div style="margin-top:4px">🕗 <span id="cHor"></span></div>
+        </div>
+        <a class="primary" id="calcMap" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">🗺️ Cómo llegar</a>
+      </div>
+      <a class="primary wa" id="calcWa" target="_blank" rel="noopener" hidden>💬 Consultar por WhatsApp</a>
+      <button class="primary sec2" id="calcClear">Vaciar cuenta</button>
+    </div>
   </div>
 </div>
 
@@ -190,6 +219,10 @@ const S = {
   mesa: (new URLSearchParams(location.search).get('mesa') || '').trim().slice(0,10) || null,
   order: store.get('tl_order'), timer: null
 };
+// mesa: pide desde la mesa · llevar: QR para llevar · calc: visita desde casa, solo calcula la cuenta
+S.modo = S.mesa ? 'mesa' : (new URLSearchParams(location.search).has('llevar') ? 'llevar' : 'calc');
+const canOrder = () => S.modo !== 'calc' && S.abierto;
+const waLinkTo = txt => S.wa ? `https://wa.me/${S.wa}?text=${encodeURIComponent(txt)}` : '';
 
 const fCUP = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ') + ' CUP';
 const fUSD = v => '$' + (v / S.tasa).toFixed(2) + ' USD';
@@ -199,7 +232,7 @@ const alt  = v => S.cur === 'CUP' ? fUSD(v) : fCUP(v);
 async function load(){
   const [s, m] = await Promise.all([
     db.from('settings').select('*').eq('id', 1).single(),
-    db.from('menu_items').select('id,nombre,descripcion,precio_cup,orden,categorias(id,nombre,orden)').order('orden').order('id')
+    db.from('menu_items').select('id,nombre,descripcion,precio_cup,orden,updated_at,categorias(id,nombre,orden)').order('orden').order('id')
   ]);
   if (s.error || m.error){
     $('#list').innerHTML = '<p class="err">No pudimos cargar la carta. Revisa tu conexión y recarga la página.</p>';
@@ -209,8 +242,15 @@ async function load(){
   S.tasa = Number(st.tasa); S.abierto = st.abierto; S.wa = (st.whatsapp || '').replace(/\D/g,'');
   $('#nombre').textContent = st.nombre; document.title = st.nombre + ' — Cocina cubana y tropical';
   $('#rate').textContent = `Tasa del día: 1 USD = ${fCUP(S.tasa).replace(' CUP','')} CUP · Aceptamos pesos cubanos y dólares`;
+  S.dir = st.direccion || ''; S.hor = st.horario || ''; S.nom = st.nombre;
   $('#iHorario').textContent = st.horario || ''; $('#iDir').textContent = st.direccion || ''; $('#iTel').textContent = st.telefono || '';
-  $('#bCerrado').hidden = S.abierto;
+  $('#bCerrado').hidden = S.abierto || S.modo === 'calc';
+  $('#bCalc').hidden = S.modo !== 'calc';
+  const wa = waLinkTo(`Hola, ${st.nombre} 👋 Tengo una consulta: `);
+  document.querySelectorAll('.wa-link').forEach(a => { a.hidden = !wa; if (wa) a.href = wa; });
+  $('#iWaBox').hidden = !wa;
+  const ult = Math.max(0, ...[st.updated_at, ...m.data.map(i => i.updated_at)].map(d => new Date(d).getTime()).filter(x => !isNaN(x)));
+  if (ult > 0) $('#upd').textContent = '✓ Carta actualizada el ' + new Date(ult).toLocaleDateString('es', { day:'numeric', month:'long' }) + ' a las ' + new Date(ult).toLocaleTimeString('es', { hour:'2-digit', minute:'2-digit' });
   S.items = {}; const cats = {};
   m.data.forEach(i => {
     i.precio_cup = Number(i.precio_cup); S.items[i.id] = i;
@@ -220,6 +260,7 @@ async function load(){
   // solo secciones con productos, en el orden elegido en el panel
   S.menu = Object.values(cats).sort((a,b) => a.orden - b.orden);
   // quitar del carrito lo que ya no exista
+  if (S.modo === 'calc' && !S.calcLoaded){ try { S.cart = JSON.parse(store.get('tl_calc') || '{}'); } catch(e){ S.cart = {}; } S.calcLoaded = true; }
   for (const id of Object.keys(S.cart)) if (!S.items[id]) delete S.cart[id];
   render();
 }
@@ -239,22 +280,31 @@ function itemHTML(i){
         <span class="price">${main(i.precio_cup)}<small>${alt(i.precio_cup)}</small></span></div>
       ${i.descripcion ? `<p>${esc(i.descripcion)}</p>` : ''}
     </div>
-    <div class="ctrl">${!S.abierto ? '' : q
+    <div class="ctrl">${(S.modo !== 'calc' && !S.abierto) ? '' : q
       ? `<button class="qb" data-act="-" aria-label="Quitar">−</button><span class="q">${q}</span><button class="qb" data-act="+" aria-label="Agregar">+</button>`
-      : `<button class="add" data-act="+">+ Pedir</button>`}</div>
+      : `<button class="add" data-act="+">${S.modo === 'calc' ? '+ Añadir' : '+ Pedir'}</button>`}</div>
   </article>`;
 }
 function totals(){ let n=0,t=0; for (const [id,q] of Object.entries(S.cart)){ n+=q; t+=q*S.items[id].precio_cup; } return {n,t}; }
 function renderCart(){
   const {n,t} = totals();
-  $('#fab').hidden = n === 0 || !S.abierto;
-  $('#fab').innerHTML = `🛒 <b>${n}</b> · ${main(t)} · Ver pedido`;
+  $('#fab').hidden = n === 0 || (S.modo !== 'calc' && !S.abierto);
+  $('#fab').innerHTML = S.modo === 'calc' ? `🧮 Mi cuenta: <b>${n}</b> · ${main(t)}` : `🛒 <b>${n}</b> · ${main(t)} · Ver pedido`;
+  $('#cTitle').textContent = S.modo === 'calc' ? 'Tu cuenta estimada' : 'Tu pedido';
+  $('#orderBox').hidden = S.modo === 'calc'; $('#calcBox').hidden = S.modo !== 'calc';
+  if (S.modo === 'calc'){
+    store.set('tl_calc', JSON.stringify(S.cart));
+    const lines = Object.entries(S.cart).map(([id,q]) => `• ${q}× ${S.items[id].nombre} — ${fCUP(q*S.items[id].precio_cup)}`);
+    const link = n ? waLinkTo(`Hola 👋 Estoy mirando la carta y me interesa:\n${lines.join('\n')}\nTotal estimado: ${fCUP(t)} (≈ ${fUSD(t)})\n\nTengo una consulta: `) : '';
+    $('#calcWa').hidden = !link; if (link) $('#calcWa').href = link;
+  }
   $('#cItems').innerHTML = n ? Object.entries(S.cart).map(([id,q]) => `
     <div class="ci" data-id="${id}"><span>${q}× ${esc(S.items[id].nombre)}</span><span>${main(q*S.items[id].precio_cup)}</span>
     <span class="cc"><button class="qb" data-act="-">−</button><button class="qb" data-act="+">+</button></span></div>`).join('')
     : '<p style="opacity:.6;padding:10px 0">Todavía no agregaste nada.</p>';
   $('#cTot').innerHTML = `<span>Total</span><span>${fCUP(t)}<small>≈ ${fUSD(t)}</small></span>`;
-  if (!$('#who').dataset.done){
+  if (S.modo === 'calc'){ $('#who').innerHTML = ''; }
+  else if (!$('#who').dataset.done){
     $('#who').innerHTML = S.mesa ? `Pedido para la <b>mesa ${esc(S.mesa)}</b>`
       : `<label>Tu nombre (para avisarte cuando esté listo)<input id="cliente" maxlength="60" placeholder="Ej: Carlos" value="${esc(store.get('tl_name')||'')}"></label>`;
     $('#who').dataset.done = 1;
@@ -333,8 +383,17 @@ document.addEventListener('click', e => {
   if (c){ S.cur = c.dataset.cur; document.querySelectorAll('[data-cur]').forEach(x => x.classList.toggle('on', x === c)); render(); return; }
   if (e.target.closest('[data-close]') || e.target.classList.contains('ov')){ e.target.closest('.ov').classList.remove('open'); }
 });
-$('#fab').onclick = () => open('#ovCart');
+$('#fab').onclick = () => { $('#calcInfo').hidden = true; $('#calcPay').hidden = false; open('#ovCart'); };
 $('#send').onclick = send;
+$('#calcPay').onclick = () => {
+  $('#cDir').textContent = S.dir || 'Consulta la dirección por WhatsApp';
+  $('#cHor').textContent = S.hor;
+  $('#calcMap').hidden = !S.dir;
+  $('#calcMap').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(S.nom + ', ' + S.dir);
+  $('#calcInfo').hidden = false; $('#calcPay').hidden = true;
+  setTimeout(() => $('#calcInfo').scrollIntoView({ behavior:'smooth', block:'center' }), 50);
+};
+$('#calcClear').onclick = () => { S.cart = {}; render(); close('#ovCart'); };
 $('#trackPill').onclick = openTrack;
 if (S.mesa){ $('#bMesa').hidden = false; $('#bMesa').innerHTML = `📍 Estás en la <b>mesa ${esc(S.mesa)}</b> — pide desde aquí y te lo llevamos.`; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
