@@ -6,8 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="author" content="LunaDoggyBru Studios">
 <title>Panel · Las Tres Lucías</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
@@ -192,6 +191,7 @@ body:not(.rol-admin) .admin-only{display:none!important}
       <button data-v="vQR">🔳 QR de mesas</button>
       <button data-v="vVentas" class="admin-only">📊 Ventas</button>
       <button data-v="vPersonal" class="admin-only">👥 Personal</button>
+      <button data-v="vPriv">🔒 Privacidad</button>
     </nav>
     <span class="badge" id="who"></span>
     <div class="toggle" id="tgAbierto" title="Si está apagado, los clientes ven la carta pero no pueden pedir"><div class="sw" id="swAbierto"></div><span id="lbAbierto">Recibiendo pedidos</span></div>
@@ -348,6 +348,36 @@ body:not(.rol-admin) .admin-only{display:none!important}
           <button class="btn" style="margin-top:16px">Crear cuenta</button>
           <div class="err" id="nErr"></div>
         </form>
+      </div>
+    </section>
+
+    <!-- PRIVACIDAD (todos) -->
+    <section class="view" id="vPriv">
+      <div class="grid2">
+        <div>
+          <div class="form" style="max-width:none">
+            <h3>🔒 Lo que el personal debe saber</h3>
+            <ul style="margin:10px 0 0 18px;line-height:1.7;font-size:14px">
+              <li>Quien <b>solo mira la carta</b> no deja ningún dato.</li>
+              <li>De los pedidos se guarda: mesa o nombre (para llevar), productos, nota y un <b>identificador anónimo</b> del celular.</li>
+              <li>A los <b>90 días</b> se borran solos el nombre, la nota y el identificador. Quedan productos y totales para las ventas.</li>
+              <li><b>No compartas</b> nombres ni notas de clientes fuera del trabajo. No hagas capturas de pantalla del panel.</li>
+              <li>Si un cliente pide <b>ver, corregir o borrar</b> sus datos, avisa al administrador (puede borrarlos al instante desde aquí).</li>
+              <li>Cierra sesión en computadoras o celulares que no sean de la cafetería.</li>
+              <li>Los precios en USD son de referencia (tasa del día). El cobro final se hace en el local.</li>
+            </ul>
+          </div>
+          <form class="form admin-only" id="fAnon" style="margin-top:16px;max-width:none">
+            <h3>🧹 Borrar datos de un cliente (a pedido)</h3>
+            <p class="hint">Quita el nombre, la nota y el identificador de <b>todos</b> los pedidos con ese nombre. Los totales de ventas no cambian.</p>
+            <label>Nombre que usó al pedir</label><input id="anNombre" required maxlength="60" placeholder="Ej: Carlos">
+            <button class="btn" style="margin-top:12px">Borrar sus datos</button>
+          </form>
+        </div>
+        <div class="form" style="max-width:none;padding:0;overflow:hidden">
+          <iframe src="privacidad.html" title="Aviso de privacidad" style="width:100%;height:70vh;border:0;display:block"></iframe>
+          <div style="padding:10px 14px"><a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--verde);font-weight:600">Abrir el aviso completo en otra pestaña ↗</a></div>
+        </div>
       </div>
     </section>
 
@@ -911,6 +941,17 @@ $('#btnRotate').onclick = async () => {
   const { data, error } = await db.functions.invoke('gestionar-personal', { body: { action:'rotate_master' } });
   if (error || !data?.code){ let m = error?.message || data?.error; try { m = (await error.context.json()).error || m; } catch(_){} return toast('Error: ' + m); }
   $('#newCodeTxt').textContent = data.code; $('#newCode').hidden = false;
+};
+
+// ---------- Privacidad (admin: borrar a pedido) ----------
+$('#fAnon').onsubmit = async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button');
+  if (!b.dataset.armed){ b.dataset.armed = 1; b.textContent = '¿Seguro? Toca otra vez'; b.classList.add('red'); setTimeout(() => { if (b.isConnected){ delete b.dataset.armed; b.textContent = 'Borrar sus datos'; b.classList.remove('red'); } }, 3000); return; }
+  delete b.dataset.armed; b.textContent = 'Borrar sus datos'; b.classList.remove('red');
+  const { data, error } = await db.rpc('anonimizar_cliente', { p_nombre: $('#anNombre').value });
+  if (error) return toast('Error: ' + error.message);
+  toast(data ? `Datos borrados en ${data} pedido(s) ✔` : 'No hay pedidos con ese nombre'); e.target.reset(); loadOrders();
 };
 
 // ---------- QR ----------

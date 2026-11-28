@@ -6,8 +6,7 @@
 <title>Las Tres Lucías — Cocina cubana y tropical</title>
 <meta name="author" content="LunaDoggyBru Studios">
 <meta name="description" content="Menú de Las Tres Lucías. Pide desde tu mesa.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--verde:#1F4D3A;--oro:#C8A15A;--crema:#F6EFE2;--crema2:#FBF7EF;--terra:#B5543A;--tinta:#2E2A24;--linea:#DCCFB6;--punto:#CDBE9F}
@@ -97,6 +96,11 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
 .calcnote{background:var(--crema2);border:1px dashed var(--oro);padding:10px 12px;font-size:14px;margin-top:6px;line-height:1.45}
 .sec2{background:transparent!important;color:var(--verde)!important;border:1.5px solid var(--verde)}
 .box a{color:var(--verde);font-weight:600}
+.privbox{border:1.5px solid var(--oro);background:var(--crema2);padding:16px 18px;margin:0 0 30px;text-align:center}
+.privbox p{font-size:15px;margin-bottom:8px}
+.privbox a{color:var(--verde);font-weight:600}
+.consent{font-size:12px;opacity:.7;text-align:center;margin-top:8px;line-height:1.4}
+.consent a{color:var(--verde)}
 #trackPill{display:none;position:fixed;right:14px;top:14px;z-index:35;background:var(--terra);color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 </style>
 </head>
@@ -122,6 +126,7 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
     </div>
     <p class="rate" id="rate"></p>
     <p class="upd" id="upd"></p>
+    <p class="upd">Los precios en USD son de referencia, calculados con la tasa del día. El cobro final se hace en el local.</p>
     <nav class="tabs" id="tabs"></nav>
     <div id="list"><p class="loading">Cargando la carta…</p></div>
   </section>
@@ -134,8 +139,12 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
       <div class="box" id="iWaBox" hidden><h4>💬 WhatsApp</h4><p>¿Dudas, reservas o encargos? <a class="wa-link" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p></div>
     </div>
   </section>
+  <section class="privbox" id="privBox" hidden>
+    <p>🔒 <b>No recopilamos información personal de quienes visitan nuestra carta</b> y respetamos tu privacidad.</p>
+    <a href="privacidad.html">Leer el aviso de privacidad →</a>
+  </section>
 </main>
-<footer>© Las Tres Lucías · Hecho con cariño<br><span style="font-size:12px;opacity:.75">Web creada por <b>LunaDoggyBru Studios</b></span></footer>
+<footer>© Las Tres Lucías · Hecho con cariño · <a href="privacidad.html" style="color:inherit">Aviso de privacidad</a><br><span style="font-size:12px;opacity:.75">Web creada por <b>LunaDoggyBru Studios</b></span></footer>
 
 <a class="wafloat wa-link" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" hidden>💬</a>
 <button id="trackPill"></button>
@@ -151,6 +160,7 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
     <div id="orderBox">
       <textarea id="nota" rows="2" maxlength="300" placeholder="Nota (ej: sin cebolla, café sin azúcar)"></textarea>
       <button class="primary" id="send">Enviar pedido</button>
+      <p class="consent">Al enviar el pedido aceptas el <a href="privacidad.html">aviso de privacidad</a>. Precios en USD de referencia; el cobro final se hace en el local.</p>
       <p class="msg" id="cMsg"></p>
     </div>
     <div id="calcBox" hidden>
@@ -213,7 +223,6 @@ function deviceId(){
   if (!d){ d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); store.set('tl_dev', d); }
   return d;
 }
-const DEVICE = deviceId();
 const S = {
   menu: [], items: {}, cart: {}, cur: 'CUP', tasa: 980, abierto: true,
   mesa: (new URLSearchParams(location.search).get('mesa') || '').trim().slice(0,10) || null,
@@ -246,6 +255,7 @@ async function load(){
   $('#iHorario').textContent = st.horario || ''; $('#iDir').textContent = st.direccion || ''; $('#iTel').textContent = st.telefono || '';
   $('#bCerrado').hidden = S.abierto || S.modo === 'calc';
   $('#bCalc').hidden = S.modo !== 'calc';
+  $('#privBox').hidden = S.modo !== 'calc';
   const wa = waLinkTo(`Hola, ${st.nombre} 👋 Tengo una consulta: `);
   document.querySelectorAll('.wa-link').forEach(a => { a.hidden = !wa; if (wa) a.href = wa; });
   $('#iWaBox').hidden = !wa;
@@ -325,7 +335,7 @@ async function send(){
   if (cliente) store.set('tl_name', cliente);
   btn.disabled = true; btn.textContent = 'Enviando…';
   const items = Object.entries(S.cart).map(([id,cantidad]) => ({id:Number(id), cantidad}));
-  const { data, error } = await db.rpc('place_order', { p_mesa: S.mesa, p_cliente: cliente, p_nota: $('#nota').value, p_items: items, p_device: DEVICE });
+  const { data, error } = await db.rpc('place_order', { p_mesa: S.mesa, p_cliente: cliente, p_nota: $('#nota').value, p_items: items, p_device: deviceId() });
   btn.textContent = 'Enviar pedido';
   if (error){
     msg.textContent = (error.message || 'No se pudo enviar.') ;

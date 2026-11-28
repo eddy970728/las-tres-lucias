@@ -1,0 +1,3 @@
+-- Contacto solo admin (trigger settings_contacto_admin), latido diario (pg_cron 'latido-diario'),
+-- borrado automático a 90 días (pg_cron 'privacidad-90-dias' -> anonimizar_viejos())
+-- y borrado a pedido anonimizar_cliente(nombre) solo admin. Ver proyecto Supabase para el SQL completo.

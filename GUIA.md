@@ -59,6 +59,16 @@ El administrador los crea en **👥 Personal** con un nombre de usuario (por eje
 4. **Bloquear 🚫.** En un pedido sospechoso se toca dos veces y ese celular ya no puede pedir más. El administrador puede desbloquearlo en 👥 Personal.
 5. **Un pedido pendiente a la vez** por celular. Puede volver a pedir cuando el anterior pasa a "Preparando".
 
+## Privacidad
+
+- **Aviso de privacidad:** `privacidad.html` (enlace al pie de la carta y pestaña 🔒 Privacidad del panel, para administrador y gestores).
+- **Visitantes desde casa:** ven el mensaje *"No recopilamos información personal de quienes visitan nuestra carta"* debajo de Visítanos. No se les guarda nada en el servidor; su cuenta estimada queda solo en su celular.
+- **Pedidos:** al enviar aceptan el aviso. El identificador anónimo del celular se crea solo al pedir.
+- **Borrado automático a los 90 días** de nombre, nota e identificador (tarea diaria en Supabase). Quedan productos y totales para las ventas.
+- **Borrado a pedido:** el administrador lo hace en 🔒 Privacidad → *Borrar datos de un cliente*.
+- **Tipografías** servidas desde el propio sitio (carpeta `fonts/`), sin Google.
+- Es un texto base y no reemplaza un asesoramiento legal en Cuba.
+
 ## Uso diario
 
 - **Activar sonido** (botón arriba en el panel) al abrirlo, para que suene un aviso con cada pedido nuevo.
