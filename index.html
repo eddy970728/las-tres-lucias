@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las Tres Lucías — Cocina cubana y tropical</title>
+<meta name="author" content="LunaDoggyBru Studios">
+<meta name="description" content="Menú de Las Tres Lucías. Pide desde tu mesa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--verde:#1F4D3A;--oro:#C8A15A;--crema:#F6EFE2;--crema2:#FBF7EF;--terra:#B5543A;--tinta:#2E2A24;--linea:#DCCFB6;--punto:#CDBE9F}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{font-family:'Lora',Georgia,serif;background:var(--crema);color:var(--tinta);line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.serif{font-family:'Playfair Display',Georgia,serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+/* Portada */
+.hero{text-align:center;padding:50px 0 42px;background:var(--verde);color:var(--crema);border-bottom:6px double var(--oro)}
+.est{letter-spacing:4px;font-size:12px;color:var(--oro);text-transform:uppercase}
+.hero h1{font-family:'Playfair Display',serif;font-weight:800;font-size:clamp(40px,10vw,66px);margin:8px 0 4px;line-height:1.05}
+.orn{color:var(--oro);letter-spacing:10px}
+.tag{font-family:'Playfair Display',serif;font-style:italic;font-size:20px;margin:8px 0 22px}
+.btn-o{display:inline-block;text-decoration:none;border:1.5px solid var(--oro);color:var(--crema);padding:11px 28px;letter-spacing:2px;text-transform:uppercase;font-size:13px}
+.banner{text-align:center;padding:11px 14px;font-size:15px;color:#fff}
+.banner.mesa{background:var(--terra)}
+.banner.cerrado{background:#5a5a5a}
+/* Menú */
+h2{font-family:'Playfair Display',serif;font-size:30px;margin:30px 0 4px;color:var(--verde)}
+.menu-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cur{display:inline-flex;border:1.5px solid var(--verde);border-radius:999px;padding:3px}
+.cur button{padding:6px 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--verde)}
+.cur button.on{background:var(--verde);color:var(--crema)}
+.rate{font-size:13px;opacity:.75;margin:6px 0 10px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 0;position:sticky;top:0;z-index:10;background:var(--crema);border-bottom:1px solid var(--linea);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{white-space:nowrap;text-decoration:none;color:var(--verde);padding:6px 9px;font-family:'Playfair Display',serif;font-style:italic;font-size:16px}
+.cat{margin:22px 0 28px}
+.cat h3{font-family:'Playfair Display',serif;font-style:italic;font-size:24px;text-align:center;color:var(--terra);border-bottom:1px solid var(--linea);padding-bottom:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:14px 0;border-bottom:1px dotted var(--punto);align-items:center}
+.item .row{display:flex;align-items:baseline;gap:8px}
+.item h4{font-family:'Playfair Display',serif;font-size:18px;font-weight:600}
+.item .dots{flex:1;border-bottom:2px dotted #B9A886;transform:translateY(-4px);min-width:12px}
+.item .price{font-weight:600;white-space:nowrap;text-align:right;color:var(--verde)}
+.item .price small{display:block;font-weight:400;font-size:12px;opacity:.65}
+.item p{font-size:14px;font-style:italic;opacity:.75;margin-top:2px}
+.ctrl{display:flex;align-items:center;gap:8px}
+.add{border:1.5px solid var(--verde);color:var(--verde);border-radius:4px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.qb{width:32px;height:32px;border-radius:50%;background:var(--verde);color:var(--crema);font-size:18px;font-weight:700;line-height:1}
+.q{min-width:18px;text-align:center;font-weight:700}
+.loading,.err{text-align:center;padding:40px 10px;font-style:italic;opacity:.75}
+.err{color:var(--terra);opacity:1}
+/* Info */
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:10px 0 30px}
+.box{border:1.5px solid var(--oro);background:var(--crema2);padding:18px}
+.box h4{font-family:'Playfair Display',serif;margin-bottom:6px}
+.box p{font-size:14px}
+footer{text-align:center;font-size:13px;padding:24px 18px 120px;opacity:.8}
+/* Carrito */
+#fab{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:30;padding:14px 24px;border-radius:999px;font-size:16px;background:var(--verde);color:var(--crema);border:2px solid var(--oro);box-shadow:0 10px 30px rgba(0,0,0,.25);white-space:nowrap}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:.25s}
+.ov.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:520px;max-height:90vh;overflow:auto;background:var(--crema);border-radius:22px 22px 0 0;padding:20px 20px 26px;transform:translateY(30px);transition:.25s}
+.ov.open .sheet{transform:none}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sh h3{font-family:'Playfair Display',serif;font-size:24px}
+.x{font-size:28px;line-height:1;padding:0 6px}
+.who{margin:6px 0 12px;font-size:15px}
+.who label{display:block;font-size:14px}
+input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--punto);background:var(--crema2);border-radius:4px;font:inherit;font-size:16px;color:var(--tinta)}
+.ci{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dotted var(--punto)}
+.ci .qb{width:28px;height:28px;font-size:16px}
+.cc{display:flex;gap:6px}
+.tot{display:flex;justify-content:space-between;font-weight:700;font-size:18px;margin:12px 0}
+.tot small{display:block;text-align:right;font-weight:400;font-size:13px;opacity:.7}
+.primary{width:100%;padding:15px;border-radius:6px;font-size:16px;font-weight:700;margin-top:14px;background:var(--verde);color:var(--crema)}
+.primary:disabled{opacity:.45;cursor:default}
+.msg{font-size:14px;color:var(--terra);margin-top:8px;text-align:center}
+/* Seguimiento */
+.track{text-align:center;padding:8px 0}
+.track .num{font-family:'Playfair Display',serif;font-size:46px;color:var(--verde);line-height:1}
+.steps{display:flex;justify-content:space-between;margin:22px 0 10px;position:relative}
+.steps:before{content:'';position:absolute;top:15px;left:12%;right:12%;height:2px;background:var(--linea)}
+.st{flex:1;font-size:13px;position:relative;opacity:.45}
+.st i{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 6px;border-radius:50%;background:var(--crema2);border:2px solid var(--linea);font-style:normal}
+.st.on{opacity:1}
+.st.on i{background:var(--verde);border-color:var(--verde);color:var(--crema)}
+.wa{display:block;text-decoration:none;text-align:center;background:#25D366;color:#fff}
+#trackPill{display:none;position:fixed;right:14px;top:14px;z-index:35;background:var(--terra);color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="est">— Bienvenidos —</p>
+    <h1 id="nombre">Las Tres Lucías</h1>
+    <div class="orn">✦ ✦ ✦</div>
+    <p class="tag">Cocina cubana &amp; tropical</p>
+    <a href="#menu" class="btn-o">Ver la carta</a>
+  </div>
+</header>
+<div id="bMesa" class="banner mesa" hidden></div>
+<div id="bCerrado" class="banner cerrado" hidden>En este momento no estamos tomando pedidos por aquí. Puedes ver la carta y pedir al personal.</div>
+
+<main class="wrap">
+  <section id="menu">
+    <div class="menu-head">
+      <h2>Nuestra carta</h2>
+      <div class="cur"><button data-cur="CUP" class="on">CUP</button><button data-cur="USD">USD</button></div>
+    </div>
+    <p class="rate" id="rate"></p>
+    <nav class="tabs" id="tabs"></nav>
+    <div id="list"><p class="loading">Cargando la carta…</p></div>
+  </section>
+  <section id="info">
+    <h2>Visítanos</h2>
+    <div class="info">
+      <div class="box"><h4>🕗 Horario</h4><p id="iHorario"></p></div>
+      <div class="box"><h4>📍 Dirección</h4><p id="iDir"></p></div>
+      <div class="box"><h4>📞 Teléfono</h4><p id="iTel"></p></div>
+    </div>
+  </section>
+</main>
+<footer>© Las Tres Lucías · Hecho con cariño<br><span style="font-size:12px;opacity:.75">Web creada por <b>LunaDoggyBru Studios</b></span></footer>
+
+<button id="trackPill"></button>
+<button id="fab" hidden></button>
+
+<!-- Carrito -->
+<div class="ov" id="ovCart">
+  <div class="sheet">
+    <div class="sh"><h3>Tu pedido</h3><button class="x" data-close aria-label="Cerrar">×</button></div>
+    <div class="who" id="who"></div>
+    <div id="cItems"></div>
+    <div class="tot" id="cTot"></div>
+    <textarea id="nota" rows="2" maxlength="300" placeholder="Nota (ej: sin cebolla, café sin azúcar)"></textarea>
+    <button class="primary" id="send">Enviar pedido</button>
+    <p class="msg" id="cMsg"></p>
+  </div>
+</div>
+
+<!-- Seguimiento -->
+<div class="ov" id="ovTrack">
+  <div class="sheet">
+    <div class="sh"><h3>¡Pedido enviado!</h3><button class="x" data-close aria-label="Cerrar">×</button></div>
+    <div class="track">
+      <p>Tu número de pedido</p>
+      <div class="num" id="tNum">#</div>
+      <p id="tWho" style="margin-top:6px"></p>
+      <div class="steps">
+        <div class="st" data-s="nuevo"><i>1</i>Recibido</div>
+        <div class="st" data-s="preparando"><i>2</i>Preparando</div>
+        <div class="st" data-s="listo"><i>3</i>¡Listo!</div>
+      </div>
+      <p id="tMsg" style="font-style:italic"></p>
+      <p id="tTot" style="margin-top:10px;font-weight:600"></p>
+      <a class="primary wa" id="tWa" target="_blank" rel="noopener" hidden>Enviar también por WhatsApp</a>
+      <button class="primary" data-close style="background:transparent;color:var(--verde);border:1.5px solid var(--verde)">Seguir viendo la carta</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== CONFIGURACIÓN =====================
+const SUPABASE_URL = 'https://wqzekpbobphhjynzerrv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_hJK0z1sQ8O4wxENrD7v66w_S25zbBAN'; // clave pública (es seguro que esté aquí)
+// =========================================================
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+
+const S = {
+  menu: [], items: {}, cart: {}, cur: 'CUP', tasa: 980, abierto: true,
+  mesa: (new URLSearchParams(location.search).get('mesa') || '').trim().slice(0,10) || null,
+  order: store.get('tl_order'), timer: null
+};
+
+const fCUP = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ') + ' CUP';
+const fUSD = v => '$' + (v / S.tasa).toFixed(2) + ' USD';
+const main = v => S.cur === 'CUP' ? fCUP(v) : fUSD(v);
+const alt  = v => S.cur === 'CUP' ? fUSD(v) : fCUP(v);
+
+async function load(){
+  const [s, m] = await Promise.all([
+    db.from('settings').select('*').eq('id', 1).single(),
+    db.from('menu_items').select('id,categoria,nombre,descripcion,precio_cup,orden').order('orden').order('id')
+  ]);
+  if (s.error || m.error){
+    $('#list').innerHTML = '<p class="err">No pudimos cargar la carta. Revisa tu conexión y recarga la página.</p>';
+    console.error(s.error || m.error); return;
+  }
+  const st = s.data;
+  S.tasa = Number(st.tasa); S.abierto = st.abierto; S.wa = (st.whatsapp || '').replace(/\D/g,'');
+  $('#nombre').textContent = st.nombre; document.title = st.nombre + ' — Cocina cubana y tropical';
+  $('#rate').textContent = `Tasa del día: 1 USD = ${fCUP(S.tasa).replace(' CUP','')} CUP · Aceptamos pesos cubanos y dólares`;
+  $('#iHorario').textContent = st.horario || ''; $('#iDir').textContent = st.direccion || ''; $('#iTel').textContent = st.telefono || '';
+  $('#bCerrado').hidden = S.abierto;
+  S.items = {}; const cats = {};
+  m.data.forEach(i => { i.precio_cup = Number(i.precio_cup); S.items[i.id] = i; (cats[i.categoria] ||= []).push(i); });
+  S.menu = Object.entries(cats).map(([cat, items]) => ({cat, items}));
+  // quitar del carrito lo que ya no exista
+  for (const id of Object.keys(S.cart)) if (!S.items[id]) delete S.cart[id];
+  render();
+}
+
+function render(){
+  $('#tabs').innerHTML = S.menu.map((c,i) => `<a href="#c${i}">${esc(c.cat)}</a>`).join('');
+  $('#list').innerHTML = S.menu.length ? S.menu.map((c,i) => `
+    <div class="cat" id="c${i}"><h3>${esc(c.cat)}</h3>${c.items.map(itemHTML).join('')}</div>`).join('')
+    : '<p class="loading">La carta está vacía por ahora.</p>';
+  renderCart();
+}
+function itemHTML(i){
+  const q = S.cart[i.id] || 0;
+  return `<article class="item" data-id="${i.id}">
+    <div>
+      <div class="row"><h4>${esc(i.nombre)}</h4><span class="dots"></span>
+        <span class="price">${main(i.precio_cup)}<small>${alt(i.precio_cup)}</small></span></div>
+      ${i.descripcion ? `<p>${esc(i.descripcion)}</p>` : ''}
+    </div>
+    <div class="ctrl">${!S.abierto ? '' : q
+      ? `<button class="qb" data-act="-" aria-label="Quitar">−</button><span class="q">${q}</span><button class="qb" data-act="+" aria-label="Agregar">+</button>`
+      : `<button class="add" data-act="+">+ Pedir</button>`}</div>
+  </article>`;
+}
+function totals(){ let n=0,t=0; for (const [id,q] of Object.entries(S.cart)){ n+=q; t+=q*S.items[id].precio_cup; } return {n,t}; }
+function renderCart(){
+  const {n,t} = totals();
+  $('#fab').hidden = n === 0 || !S.abierto;
+  $('#fab').innerHTML = `🛒 <b>${n}</b> · ${main(t)} · Ver pedido`;
+  $('#cItems').innerHTML = n ? Object.entries(S.cart).map(([id,q]) => `
+    <div class="ci" data-id="${id}"><span>${q}× ${esc(S.items[id].nombre)}</span><span>${main(q*S.items[id].precio_cup)}</span>
+    <span class="cc"><button class="qb" data-act="-">−</button><button class="qb" data-act="+">+</button></span></div>`).join('')
+    : '<p style="opacity:.6;padding:10px 0">Todavía no agregaste nada.</p>';
+  $('#cTot').innerHTML = `<span>Total</span><span>${fCUP(t)}<small>≈ ${fUSD(t)}</small></span>`;
+  if (!$('#who').dataset.done){
+    $('#who').innerHTML = S.mesa ? `Pedido para la <b>mesa ${esc(S.mesa)}</b>`
+      : `<label>Tu nombre (para avisarte cuando esté listo)<input id="cliente" maxlength="60" placeholder="Ej: Carlos" value="${esc(store.get('tl_name')||'')}"></label>`;
+    $('#who').dataset.done = 1;
+  }
+  $('#send').disabled = n === 0;
+}
+function change(id, d){
+  const q = (S.cart[id] || 0) + d;
+  if (q <= 0) delete S.cart[id]; else S.cart[id] = Math.min(q, 50);
+  document.querySelectorAll(`.item[data-id="${id}"]`).forEach(el => el.outerHTML = itemHTML(S.items[id]));
+  renderCart();
+}
+
+async function send(){
+  const btn = $('#send'), msg = $('#cMsg'); msg.textContent = '';
+  const cliente = $('#cliente') ? $('#cliente').value.trim() : null;
+  if (!S.mesa && !cliente){ msg.textContent = 'Escribe tu nombre para poder avisarte.'; $('#cliente').focus(); return; }
+  if (cliente) store.set('tl_name', cliente);
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  const items = Object.entries(S.cart).map(([id,cantidad]) => ({id:Number(id), cantidad}));
+  const { data, error } = await db.rpc('place_order', { p_mesa: S.mesa, p_cliente: cliente, p_nota: $('#nota').value, p_items: items });
+  btn.textContent = 'Enviar pedido';
+  if (error){
+    msg.textContent = (error.message || 'No se pudo enviar.') ;
+    btn.disabled = false; if (/disponible/.test(error.message||'')) load(); return;
+  }
+  const o = Array.isArray(data) ? data[0] : data;
+  waLink(o.numero, cliente);
+  S.cart = {}; $('#nota').value = ''; render();
+  S.order = o.id; store.set('tl_order', o.id);
+  close('#ovCart'); openTrack();
+}
+
+function waLink(numero, cliente){
+  const a = $('#tWa');
+  if (!S.wa){ a.hidden = true; return; }
+  const {t} = totals();
+  const lines = Object.entries(S.cart).map(([id,q]) => `• ${q}× ${S.items[id].nombre} — ${fCUP(q*S.items[id].precio_cup)}`);
+  const nota = $('#nota').value.trim();
+  const who = S.mesa ? `Mesa ${S.mesa}` : `Para llevar — ${cliente}`;
+  const msg = `Hola, Las Tres Lucías 👋\nPedido *#${numero}* · *${who}*\n\n${lines.join('\n')}\n\n*Total: ${fCUP(t)}* (≈ ${fUSD(t)})` + (nota ? `\nNota: ${nota}` : '');
+  a.href = `https://wa.me/${S.wa}?text=${encodeURIComponent(msg)}`; a.hidden = false;
+  store.set('tl_wa', a.href);
+}
+const STEPS = ['nuevo','preparando','listo'];
+const MSGS = { nuevo:'Ya lo recibimos en la cocina.', preparando:'Lo estamos preparando con cariño 🍳', listo: '¡Tu pedido está listo!', entregado:'¡Buen provecho! 😋', cancelado:'El pedido fue cancelado. Consulta con el personal.' };
+async function poll(){
+  if (!S.order) return;
+  const { data, error } = await db.rpc('order_status', { p_id: S.order });
+  const o = !error && (Array.isArray(data) ? data[0] : data);
+  if (!o){ stopTrack(); return; }
+  $('#tNum').textContent = '#' + o.numero;
+  $('#tWho').innerHTML = S.mesa ? `Mesa ${esc(S.mesa)}` : '';
+  const idx = STEPS.indexOf(o.estado);
+  document.querySelectorAll('.st').forEach((el,i) => el.classList.toggle('on', o.estado === 'entregado' || (idx >= 0 && i <= idx)));
+  $('#tMsg').textContent = MSGS[o.estado] || '';
+  $('#tTot').textContent = `Total: ${fCUP(o.total_cup)} (≈ $${(o.total_cup / o.tasa).toFixed(2)} USD)`;
+  const pill = $('#trackPill');
+  pill.style.display = 'block';
+  pill.textContent = o.estado === 'listo' ? `✅ Pedido #${o.numero} listo` : `Pedido #${o.numero}: ${({nuevo:'recibido',preparando:'preparando'})[o.estado] || o.estado}`;
+  if (o.estado === 'entregado' || o.estado === 'cancelado'){
+    clearInterval(S.timer); S.timer = null; store.del('tl_order'); store.del('tl_wa');
+    setTimeout(() => { pill.style.display = 'none'; }, 15000);
+  }
+}
+function openTrack(){ const w = store.get('tl_wa'); if (w && S.wa){ $('#tWa').href = w; $('#tWa').hidden = false; } open('#ovTrack'); poll(); if (!S.timer) S.timer = setInterval(poll, 5000); }
+function stopTrack(){ clearInterval(S.timer); S.timer = null; S.order = null; store.del('tl_order'); $('#trackPill').style.display = 'none'; }
+
+function open(s){ $(s).classList.add('open'); }
+function close(s){ $(s).classList.remove('open'); }
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a){ change(a.closest('[data-id]').dataset.id, a.dataset.act === '+' ? 1 : -1); return; }
+  const c = e.target.closest('[data-cur]');
+  if (c){ S.cur = c.dataset.cur; document.querySelectorAll('[data-cur]').forEach(x => x.classList.toggle('on', x === c)); render(); return; }
+  if (e.target.closest('[data-close]') || e.target.classList.contains('ov')){ e.target.closest('.ov').classList.remove('open'); }
+});
+$('#fab').onclick = () => open('#ovCart');
+$('#send').onclick = send;
+$('#trackPill').onclick = openTrack;
+if (S.mesa){ $('#bMesa').hidden = false; $('#bMesa').innerHTML = `📍 Estás en la <b>mesa ${esc(S.mesa)}</b> — pide desde aquí y te lo llevamos.`; }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+
+load().then(() => { if (S.order){ poll(); S.timer = setInterval(poll, 5000); } });
+</script>
+</body>
+</html>
