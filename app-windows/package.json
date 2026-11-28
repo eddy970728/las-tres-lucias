@@ -1,0 +1,19 @@
+{
+  "name": "las-tres-lucias-panel",
+  "productName": "Panel Las Tres Lucías",
+  "version": "1.0.0",
+  "description": "Panel del personal de Las Tres Lucías",
+  "author": "LunaDoggyBru Studios",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win portable --publish never" },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "com.lunadoggybru.lastreslucias.panel",
+    "productName": "Panel Las Tres Lucías",
+    "copyright": "LunaDoggyBru Studios",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "package.json"],
+    "win": { "target": "portable", "icon": "build/icon.ico" },
+    "portable": { "artifactName": "Panel-Las-Tres-Lucias.exe" }
+  }
+}

@@ -7,6 +7,10 @@
 <meta name="author" content="LunaDoggyBru Studios">
 <meta name="description" content="Menú de Las Tres Lucías. Pide desde tu mesa.">
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest-carta.json">
+<meta name="theme-color" content="#1F4D3A">
+<link rel="icon" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/carta-apple-180.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--verde:#1F4D3A;--oro:#C8A15A;--crema:#F6EFE2;--crema2:#FBF7EF;--terra:#B5543A;--tinta:#2E2A24;--linea:#DCCFB6;--punto:#CDBE9F}
@@ -112,6 +116,22 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
 .emp-btns a.primary{color:var(--crema)!important}
 .emp-btns a.wa{color:#fff!important}
 .emp-nota{font-size:12px;opacity:.65;text-align:center;margin-top:10px}
+.abierto{display:inline-block;margin:-8px 0 18px;padding:5px 14px;border-radius:99px;font-size:14px;background:rgba(255,255,255,.12)}
+.dtitle{font-family:'Playfair Display',serif;font-size:24px;text-align:center;color:var(--oro);margin:14px 0 4px}
+#dest{background:var(--crema2);border:1.5px solid var(--oro);padding:4px 14px 6px;margin:8px 0 14px}
+#dest .item:last-child{border-bottom:0}
+.badge-et{display:inline-block;font-family:'Lora',serif;font-size:11px;font-weight:600;background:var(--terra);color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.price s{opacity:.55;font-weight:400;font-size:13px;margin-right:4px}
+.redes{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.redes a{display:inline-block;text-decoration:none;border:1.5px solid var(--verde);color:var(--verde);padding:6px 12px;border-radius:99px;font-size:14px;font-weight:600}
+.callbar{position:fixed;left:0;right:0;bottom:0;z-index:33;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--verde);border-top:3px double var(--oro)}
+.callbar button,.callrow button{flex:1;padding:12px 8px;border-radius:8px;font-weight:700;font-size:15px;background:var(--crema);color:var(--verde)}
+.callbar button.sent,.callrow button.sent{background:#E3F4EA;color:#1d6b3d}
+.callrow{display:flex;gap:8px;margin-top:14px}
+.callrow button{border:1.5px solid var(--verde)}
+body.hascall #fab{bottom:84px} body.hascall .wafloat{bottom:84px} body.hascall footer{padding-bottom:170px}
+#cToast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+#cToast.on{opacity:1}
 #trackPill{display:none;position:fixed;right:14px;top:14px;z-index:35;background:var(--terra);color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 </style>
 </head>
@@ -122,6 +142,7 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
     <h1 id="nombre">Las Tres Lucías</h1>
     <div class="orn">✦ ✦ ✦</div>
     <p class="tag">Cocina cubana &amp; tropical</p>
+    <p class="abierto" id="abiertoTxt" hidden></p>
     <div class="ctas"><a href="#menu" class="btn-o">Ver la carta</a><a class="btn-wa wa-link" target="_blank" rel="noopener" hidden>💬 WhatsApp</a></div>
   </div>
 </header>
@@ -138,6 +159,7 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
     <p class="rate" id="rate"></p>
     <p class="upd" id="upd"></p>
     <p class="upd">Los precios en USD son de referencia, calculados con la tasa del día. El cobro final se hace en el local.</p>
+    <div id="dest" hidden><h3 class="dtitle">⭐ Destacados</h3><div id="destList"></div></div>
     <nav class="tabs" id="tabs"></nav>
     <div id="list"><p class="loading">Cargando la carta…</p></div>
   </section>
@@ -147,6 +169,7 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
       <div class="box"><h4>🕗 Horario</h4><p id="iHorario"></p></div>
       <div class="box"><h4>📍 Dirección</h4><p id="iDir"></p></div>
       <div class="box"><h4>📞 Teléfono</h4><p id="iTel"></p></div>
+      <div class="box" id="iRedes" hidden><h4>🌐 Síguenos</h4><div class="redes" id="redes"></div></div>
       <div class="box" id="iWaBox" hidden><h4>💬 WhatsApp</h4><p>¿Dudas, reservas o encargos? <a class="wa-link" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p></div>
     </div>
   </section>
@@ -176,6 +199,11 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
 
 <a class="wafloat wa-link" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" hidden>💬</a>
 <button id="trackPill"></button>
+<div id="callBar" class="callbar" hidden>
+  <button data-call="mozo">🙋 Llamar al mozo</button>
+  <button data-call="cuenta">🧾 Pedir la cuenta</button>
+</div>
+<div id="cToast"></div>
 <button id="fab" hidden></button>
 
 <!-- Carrito -->
@@ -224,6 +252,10 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
       </div>
       <p id="tMsg" style="font-style:italic"></p>
       <p id="tTot" style="margin-top:10px;font-weight:600"></p>
+      <div class="callrow" id="tCall" hidden>
+        <button data-call="mozo">🙋 Llamar al mozo</button>
+        <button data-call="cuenta">🧾 Pedir la cuenta</button>
+      </div>
       <a class="primary wa" id="tWa" target="_blank" rel="noopener" hidden>Enviar también por WhatsApp</a>
       <button class="primary" data-close style="background:transparent;color:var(--verde);border:1.5px solid var(--verde)">Seguir viendo la carta</button>
     </div>
@@ -267,9 +299,10 @@ const main = v => S.cur === 'CUP' ? fCUP(v) : fUSD(v);
 const alt  = v => S.cur === 'CUP' ? fUSD(v) : fCUP(v);
 
 async function load(){
-  const [s, m] = await Promise.all([
+  const [s, m, en] = await Promise.all([
     db.from('settings').select('*').eq('id', 1).single(),
-    db.from('menu_items').select('id,nombre,descripcion,precio_cup,orden,updated_at,categorias(id,nombre,orden)').order('orden').order('id')
+    db.from('menu_items').select('id,nombre,descripcion,precio_cup,orden,updated_at,destacado,etiqueta,precio_oferta_cup,categorias(id,nombre,orden)').order('orden').order('id'),
+    db.from('enlaces').select('nombre,url,icono').order('orden').order('id')
   ]);
   if (s.error || m.error){
     $('#list').innerHTML = '<p class="err">No pudimos cargar la carta. Revisa tu conexión y recarga la página.</p>';
@@ -279,8 +312,12 @@ async function load(){
   S.tasa = Number(st.tasa); S.abierto = st.abierto; S.wa = (st.whatsapp || '').replace(/\D/g,'');
   $('#nombre').textContent = st.nombre; document.title = st.nombre + ' — Cocina cubana y tropical';
   $('#rate').textContent = `Tasa del día: 1 USD = ${fCUP(S.tasa).replace(' CUP','')} CUP · Aceptamos pesos cubanos y dólares`;
-  S.dir = st.direccion || ''; S.hor = st.horario || ''; S.nom = st.nombre;
-  $('#iHorario').textContent = st.horario || ''; $('#iDir').textContent = st.direccion || ''; $('#iTel').textContent = st.telefono || '';
+  S.semana = st.horario_semana || null;
+  S.dir = st.direccion || ''; S.hor = (S.semana && horarioTexto(S.semana)) || st.horario || ''; S.nom = st.nombre;
+  $('#iHorario').textContent = S.hor; pintarAbierto();
+  const redes = (en && !en.error && en.data) || [];
+  $('#iRedes').hidden = !redes.length;
+  $('#redes').innerHTML = redes.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.icono || '🔗')} ${esc(r.nombre)}</a>`).join(''); $('#iDir').textContent = st.direccion || ''; $('#iTel').textContent = st.telefono || '';
   $('#bCerrado').hidden = S.abierto || S.modo === 'calc';
   $('#bCalc').hidden = S.modo !== 'calc';
   $('#privBox').hidden = S.modo !== 'calc';
@@ -304,6 +341,46 @@ async function load(){
   render();
 }
 
+// ---- Horario semanal (hora de Cuba) ----
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const DCORTO = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const aMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
+const hTxt = t => { const [h, m] = String(t).split(':').map(Number); return `${h}:${String(m || 0).padStart(2,'0')}`; };
+function horarioTexto(sem){
+  const orden = [1,2,3,4,5,6,0], grupos = [];
+  for (const d of orden){
+    const h = sem[d], k = h ? `${hTxt(h.abre)}–${hTxt(h.cierra)}` : 'Cerrado', last = grupos[grupos.length - 1];
+    if (last && last.k === k) last.fin = d; else grupos.push({ ini: d, fin: d, k });
+  }
+  return grupos.map(g => (g.ini === g.fin ? DCORTO[g.ini] : `${DCORTO[g.ini]}–${DCORTO[g.fin]}`) + ' ' + g.k).join(' · ');
+}
+function ahoraCuba(){
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Havana', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+  const g = t => p.find(x => x.type === t).value;
+  return { d: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday')), m: (Number(g('hour')) % 24) * 60 + Number(g('minute')) };
+}
+function estadoHorario(sem){
+  const { d, m } = ahoraCuba();
+  const tramo = dd => { const h = sem[dd]; if (!h) return null; const a = aMin(h.abre); let c = aMin(h.cierra); if (c <= a) c += 1440; return { a, c, h }; };
+  const hoy = tramo(d), ayer = tramo((d + 6) % 7);
+  if (hoy && m >= hoy.a && m < hoy.c) return { abierto: true, txt: `cierra a las ${hTxt(hoy.h.cierra)}` };
+  if (ayer && ayer.c > 1440 && m < ayer.c - 1440) return { abierto: true, txt: `cierra a las ${hTxt(ayer.h.cierra)}` };
+  for (let k = 0; k < 8; k++){
+    const dd = (d + k) % 7, t = tramo(dd);
+    if (!t || (k === 0 && m >= t.a)) continue;
+    const cuando = k === 0 ? 'hoy' : k === 1 ? 'mañana' : `el ${DIAS[dd]}`;
+    return { abierto: false, txt: `abre ${cuando} a las ${hTxt(t.h.abre)}` };
+  }
+  return { abierto: false, txt: '' };
+}
+function pintarAbierto(){
+  const el = $('#abiertoTxt');
+  if (!S.semana){ el.hidden = true; return; }
+  const e = estadoHorario(S.semana);
+  el.hidden = false; el.textContent = (e.abierto ? '🟢 Abierto ahora' : '🔴 Cerrado ahora') + (e.txt ? ' · ' + e.txt : '');
+}
+setInterval(() => { if (S.semana) pintarAbierto(); }, 60000);
+
 // Sección "Trabaja con nosotros" (todo se edita en el panel del administrador)
 function renderEmpleo(st){
   const show = S.modo === 'calc' && st.empleo_activo;
@@ -322,6 +399,9 @@ function renderEmpleo(st){
   if (wa) $('#eWa').href = `https://wa.me/${wa}?text=${encodeURIComponent(`Hola, ${st.nombre} 👋 Me interesa trabajar con ustedes. ¿Están recibiendo solicitudes?`)}`;
 }
 function render(){
+  const dest = Object.values(S.items).filter(i => i.destacado).sort((a,b) => a.orden - b.orden);
+  $('#dest').hidden = !dest.length;
+  $('#destList').innerHTML = dest.map(itemHTML).join('');
   $('#tabs').innerHTML = S.menu.map((c,i) => `<a href="#c${i}">${esc(c.cat)}</a>`).join('');
   $('#list').innerHTML = S.menu.length ? S.menu.map((c,i) => `
     <div class="cat" id="c${i}"><h3>${esc(c.cat)}</h3>${c.items.map(itemHTML).join('')}</div>`).join('')
@@ -332,8 +412,8 @@ function itemHTML(i){
   const q = S.cart[i.id] || 0;
   return `<article class="item" data-id="${i.id}">
     <div>
-      <div class="row"><h4>${esc(i.nombre)}</h4><span class="dots"></span>
-        <span class="price">${main(i.precio_cup)}<small>${alt(i.precio_cup)}</small></span></div>
+      <div class="row"><h4>${esc(i.nombre)}${i.destacado && i.etiqueta ? `<span class="badge-et">${esc(i.etiqueta)}</span>` : ''}</h4><span class="dots"></span>
+        <span class="price">${precio(i) !== i.precio_cup ? `<s>${main(i.precio_cup)}</s>` : ''}${main(precio(i))}<small>${alt(precio(i))}</small></span></div>
       ${i.descripcion ? `<p>${esc(i.descripcion)}</p>` : ''}
     </div>
     <div class="ctrl">${(S.modo !== 'calc' && !S.abierto) ? '' : q
@@ -341,7 +421,8 @@ function itemHTML(i){
       : `<button class="add" data-act="+">${S.modo === 'calc' ? '+ Añadir' : '+ Pedir'}</button>`}</div>
   </article>`;
 }
-function totals(){ let n=0,t=0; for (const [id,q] of Object.entries(S.cart)){ n+=q; t+=q*S.items[id].precio_cup; } return {n,t}; }
+const precio = i => (i.destacado && i.precio_oferta_cup != null) ? Number(i.precio_oferta_cup) : i.precio_cup;
+function totals(){ let n=0,t=0; for (const [id,q] of Object.entries(S.cart)){ n+=q; t+=q*precio(S.items[id]); } return {n,t}; }
 function renderCart(){
   const {n,t} = totals();
   $('#fab').hidden = n === 0 || (S.modo !== 'calc' && !S.abierto);
@@ -350,12 +431,12 @@ function renderCart(){
   $('#orderBox').hidden = S.modo === 'calc'; $('#calcBox').hidden = S.modo !== 'calc';
   if (S.modo === 'calc'){
     store.set('tl_calc', JSON.stringify(S.cart));
-    const lines = Object.entries(S.cart).map(([id,q]) => `• ${q}× ${S.items[id].nombre} — ${fCUP(q*S.items[id].precio_cup)}`);
+    const lines = Object.entries(S.cart).map(([id,q]) => `• ${q}× ${S.items[id].nombre} — ${fCUP(q*precio(S.items[id]))}`);
     const link = n ? waLinkTo(`Hola 👋 Estoy mirando la carta y me interesa:\n${lines.join('\n')}\nTotal estimado: ${fCUP(t)} (≈ ${fUSD(t)})\n\nTengo una consulta: `) : '';
     $('#calcWa').hidden = !link; if (link) $('#calcWa').href = link;
   }
   $('#cItems').innerHTML = n ? Object.entries(S.cart).map(([id,q]) => `
-    <div class="ci" data-id="${id}"><span>${q}× ${esc(S.items[id].nombre)}</span><span>${main(q*S.items[id].precio_cup)}</span>
+    <div class="ci" data-id="${id}"><span>${q}× ${esc(S.items[id].nombre)}</span><span>${main(q*precio(S.items[id]))}</span>
     <span class="cc"><button class="qb" data-act="-">−</button><button class="qb" data-act="+">+</button></span></div>`).join('')
     : '<p style="opacity:.6;padding:10px 0">Todavía no agregaste nada.</p>';
   $('#cTot').innerHTML = `<span>Total</span><span>${fCUP(t)}<small>≈ ${fUSD(t)}</small></span>`;
@@ -398,7 +479,7 @@ function waLink(numero, cliente){
   const a = $('#tWa');
   if (!S.wa){ a.hidden = true; return; }
   const {t} = totals();
-  const lines = Object.entries(S.cart).map(([id,q]) => `• ${q}× ${S.items[id].nombre} — ${fCUP(q*S.items[id].precio_cup)}`);
+  const lines = Object.entries(S.cart).map(([id,q]) => `• ${q}× ${S.items[id].nombre} — ${fCUP(q*precio(S.items[id]))}`);
   const nota = $('#nota').value.trim();
   const who = S.mesa ? `Mesa ${S.mesa}` : `Para llevar — ${cliente}`;
   const msg = `Hola, Las Tres Lucías 👋\nPedido *#${numero}* · *${who}*\n\n${lines.join('\n')}\n\n*Total: ${fCUP(t)}* (≈ ${fUSD(t)})` + (nota ? `\nNota: ${nota}` : '');
@@ -420,19 +501,45 @@ async function poll(){
   $('#tTot').textContent = `Total: ${fCUP(o.total_cup)} (≈ $${(o.total_cup / o.tasa).toFixed(2)} USD)`;
   const pill = $('#trackPill');
   pill.style.display = 'block';
-  pill.textContent = o.estado === 'listo' ? `✅ Pedido #${o.numero} listo` : `Pedido #${o.numero}: ${({por_confirmar:'por confirmar',nuevo:'recibido',preparando:'preparando',rechazado:'no aceptado'})[o.estado] || o.estado}`;
-  if (['entregado','cancelado','rechazado'].includes(o.estado)){
-    clearInterval(S.timer); S.timer = null; store.del('tl_order'); store.del('tl_wa');
+  pill.textContent = o.estado === 'listo' ? `✅ Pedido #${o.numero} listo` : o.estado === 'entregado' ? `🍽️ Pedido #${o.numero} entregado` : `Pedido #${o.numero}: ${({por_confirmar:'por confirmar',nuevo:'recibido',preparando:'preparando',rechazado:'no aceptado'})[o.estado] || o.estado}`;
+  // Botones de llamada: solo con el pedido aceptado y la mesa abierta (desaparecen al cobrar y cerrar la mesa)
+  const aceptado = ['nuevo','preparando','listo','entregado'].includes(o.estado);
+  const llamar = !!(o.mesa && aceptado && o.mesa_abierta);
+  pintarLlamadas(llamar, o);
+  const terminado = ['cancelado','rechazado'].includes(o.estado) || (o.mesa ? (aceptado && !o.mesa_abierta) : o.estado === 'entregado');
+  if (terminado){
+    clearInterval(S.timer); S.timer = null; store.del('tl_order'); store.del('tl_wa'); S.order = null;
+    if (o.mesa && aceptado) pill.textContent = '💚 ¡Gracias por visitarnos!';
     setTimeout(() => { pill.style.display = 'none'; }, 15000);
+  } else if (o.estado === 'entregado' && S.pollMs !== 15000){ // esperando a que paguen: consultar menos seguido
+    clearInterval(S.timer); S.pollMs = 15000; S.timer = setInterval(poll, 15000);
   }
 }
-function openTrack(){ const w = store.get('tl_wa'); if (w && S.wa){ $('#tWa').href = w; $('#tWa').hidden = false; } open('#ovTrack'); poll(); if (!S.timer) S.timer = setInterval(poll, 5000); }
-function stopTrack(){ clearInterval(S.timer); S.timer = null; S.order = null; store.del('tl_order'); $('#trackPill').style.display = 'none'; }
+function pintarLlamadas(show, o){
+  $('#callBar').hidden = !show; $('#tCall').hidden = !show;
+  document.body.classList.toggle('hascall', show);
+  document.querySelectorAll('[data-call]').forEach(b => {
+    const enviado = b.dataset.call === 'mozo' ? o.llamada_mozo : o.llamada_cuenta;
+    b.classList.toggle('sent', !!enviado);
+    b.textContent = b.dataset.call === 'mozo' ? (enviado ? '✔ Mozo avisado' : '🙋 Llamar al mozo') : (enviado ? '✔ Cuenta pedida' : '🧾 Pedir la cuenta');
+  });
+}
+function cToast(t){ const el = $('#cToast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 3000); }
+async function llamar(tipo){
+  if (!S.order) return;
+  const { data, error } = await db.rpc('llamar', { p_order: S.order, p_tipo: tipo });
+  if (error) return cToast(error.message || 'No se pudo avisar');
+  cToast(data === 'ya' ? 'Ya avisamos al personal, enseguida te atienden 🙂' : tipo === 'cuenta' ? '🧾 Le avisamos al personal: te traen la cuenta' : '🙋 Le avisamos al personal: enseguida va a tu mesa');
+  poll();
+}
+function openTrack(){ const w = store.get('tl_wa'); if (w && S.wa){ $('#tWa').href = w; $('#tWa').hidden = false; } open('#ovTrack'); poll(); if (!S.timer){ S.pollMs = 5000; S.timer = setInterval(poll, 5000); } }
+function stopTrack(){ clearInterval(S.timer); S.timer = null; S.order = null; store.del('tl_order'); $('#trackPill').style.display = 'none'; pintarLlamadas(false, {}); }
 
 function open(s){ $(s).classList.add('open'); }
 function close(s){ $(s).classList.remove('open'); }
 
 document.addEventListener('click', e => {
+  const cb = e.target.closest('[data-call]'); if (cb){ llamar(cb.dataset.call); return; }
   const a = e.target.closest('[data-act]');
   if (a){ change(a.closest('[data-id]').dataset.id, a.dataset.act === '+' ? 1 : -1); return; }
   const c = e.target.closest('[data-cur]');
@@ -454,7 +561,8 @@ $('#trackPill').onclick = openTrack;
 if (S.mesa){ $('#bMesa').hidden = false; $('#bMesa').innerHTML = `📍 Estás en la <b>mesa ${esc(S.mesa)}</b> — pide desde aquí y te lo llevamos.`; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 
-load().then(() => { if (S.order){ poll(); S.timer = setInterval(poll, 5000); } });
+load().then(() => { if (S.order){ poll(); S.pollMs = 5000; S.timer = setInterval(poll, 5000); } });
 </script>
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>

@@ -6,6 +6,7 @@
 <meta name="author" content="LunaDoggyBru Studios">
 <title>Aviso de privacidad · Las Tres Lucías</title>
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" href="icons/favicon-64.png">
 <style>
 :root{--verde:#1F4D3A;--oro:#C8A15A;--crema:#F6EFE2;--crema2:#FBF7EF;--terra:#B5543A;--tinta:#2E2A24;--linea:#DCCFB6}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -106,5 +107,6 @@ try {
   });
 } catch(e){}
 </script>
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>

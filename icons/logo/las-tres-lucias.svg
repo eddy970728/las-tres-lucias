@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4A23C"/>
+      <stop offset="1" stop-color="#D9532B"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF8EC"/>
+      <stop offset="1" stop-color="#F3E3C8"/>
+    </linearGradient>
+  <clipPath id="r"><rect x="16" y="16" width="480" height="480" rx="108"/></clipPath>
+  </defs>
+
+  <!-- fondo redondeado -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)"/>
+  <!-- hojas tropicales sutiles -->
+  <g clip-path="url(#r)"><path d="M16 380 C110 330 150 400 120 496 L124 496 L16 496 Z" fill="#1F7A6B" opacity="0.9"/>
+  <path d="M496 60 C430 90 420 160 496 200 Z" fill="#1F7A6B" opacity="0.9"/></g>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="none" stroke="#7A2E16" stroke-opacity="0.25" stroke-width="6"/>
+
+  <!-- tres volutas de vapor: las tres Lucías -->
+  <g fill="none" stroke="#FFF8EC" stroke-width="22" stroke-linecap="round">
+    <path d="M196 214 C176 188 216 168 196 138 C184 120 196 100 204 92"/>
+    <path d="M256 206 C236 176 276 156 256 120 C244 100 256 80 264 70"/>
+    <path d="M316 214 C296 188 336 168 316 138 C304 120 316 100 324 92"/>
+  </g>
+  <!-- tres puntos (cabezas) sobre el vapor -->
+  <g fill="#FFF8EC">
+    <circle cx="206" cy="76" r="15"/>
+    <circle cx="266" cy="52" r="15"/>
+    <circle cx="326" cy="76" r="15"/>
+  </g>
+
+  <!-- platillo -->
+  <ellipse cx="256" cy="412" rx="170" ry="30" fill="#5A2412"/>
+  <ellipse cx="256" cy="404" rx="170" ry="28" fill="#FFF8EC"/>
+
+  <!-- asa -->
+  <path d="M362 270 C430 266 430 360 352 360" fill="none" stroke="#FFF8EC" stroke-width="30" stroke-linecap="round"/>
+
+  <!-- taza -->
+  <path d="M130 240 L382 240 L366 340 C356 386 316 404 256 404 C196 404 156 386 146 340 Z" fill="url(#cup)"/>
+  <!-- café -->
+  <ellipse cx="256" cy="242" rx="126" ry="18" fill="#5A2412"/>
+  <!-- banda con el 3 -->
+  <path d="M138 286 L374 286 L368 322 L144 322 Z" fill="#1F7A6B"/>
+  <text x="256" y="314" text-anchor="middle" font-family="DejaVu Serif, Georgia, serif" font-weight="bold" font-size="29" fill="#FFF8EC" letter-spacing="3">3 LUCÍAS</text>
+</svg>

@@ -1,0 +1,4 @@
+-- Fase 2: destacados/ofertas (menu_items.destacado, etiqueta, precio_oferta_cup; place_order usa la oferta),
+-- horario semanal (settings.horario_semana), enlaces (tabla enlaces, solo admin edita),
+-- llamadas de mesa (tabla llamadas + llamar(order, tipo); order_status con mesa_abierta y llamadas),
+-- borrado admin: borrar_pedido(id), borrar_todos_pedidos('BORRAR TODO') que reinicia la numeración.

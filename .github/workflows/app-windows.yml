@@ -1,0 +1,36 @@
+name: App de Windows del panel
+
+on:
+  push:
+    branches: [main]
+    paths: ['app-windows/**', '.github/workflows/app-windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar dependencias
+        working-directory: app-windows
+        run: npm install
+      - name: Construir el .exe
+        working-directory: app-windows
+        run: npm run dist
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: panel-windows
+          name: Panel Las Tres Lucías para Windows
+          body: |
+            Panel del personal de Las Tres Lucías para Windows (no necesita instalación).
+            Descarga **Panel-Las-Tres-Lucias.exe** y ábrelo. Si Windows avisa "Editor desconocido": Más información → Ejecutar de todas formas.
+            Creado por LunaDoggyBru Studios.
+          files: app-windows/dist/Panel-Las-Tres-Lucias.exe
+          make_latest: true
