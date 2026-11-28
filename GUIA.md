@@ -73,6 +73,17 @@ Sección de la carta pública (debajo de Visítanos) con los derechos del emplea
 - **Tipografías** servidas desde el propio sitio (carpeta `fonts/`), sin Google.
 - Es un texto base y no reemplaza un asesoramiento legal en Cuba.
 
+## Fase 2
+
+- **Llamadas de mesa:** con el pedido aceptado, el cliente puede llamar al mozo o pedir la cuenta. Aparecen en el panel con sonido. *Cobrado y cerrar mesa* cierra la mesa y los botones desaparecen del celular del cliente.
+- **Destacados y ofertas:** se marcan en Menú → Editar. Se cobra el precio de oferta.
+- **Horario semanal** en Ajustes, con "Abierto ahora / Cerrado" automático en hora de Cuba.
+- **Redes y enlaces** editables por el administrador ("Síguenos" en la carta).
+- **Ventas:** Excel con 5 hojas, lista de pedidos, borrado individual o total con doble confirmación (escribiendo `BORRAR TODO`).
+- **QR en imagen** (PNG 1200×1650, uno o todos en un ZIP), con el crédito de LunaDoggyBru Studios abajo.
+- **App instalable** (manifest + `sw.js`) para la carta y el panel, e **interfaz para celular y tableta**.
+- **App de Windows:** la carpeta `app-windows/` (Electron) la construye GitHub Actions al cambiarla. Se descarga desde [Releases](https://github.com/eddy970728/las-tres-lucias/releases/latest/download/Panel-Las-Tres-Lucias.exe). El ícono es la taza de las tres Lucías (`icons/logo/las-tres-lucias.svg`).
+
 ## Uso diario
 
 - **Activar sonido** (botón arriba en el panel) al abrirlo, para que suene un aviso con cada pedido nuevo.
