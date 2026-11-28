@@ -1,0 +1,2 @@
+-- settings: empleo_activo, empleo_intro, empleo_derechos, empleo_como, empleo_horario, empleo_direccion, empleo_whatsapp
+-- (solo el administrador los cambia: trigger settings_contacto_admin)

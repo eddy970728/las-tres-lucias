@@ -101,6 +101,17 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
 .privbox a{color:var(--verde);font-weight:600}
 .consent{font-size:12px;opacity:.7;text-align:center;margin-top:8px;line-height:1.4}
 .consent a{color:var(--verde)}
+#empleo{margin-bottom:26px}
+.emp-intro{font-size:16px;margin:4px 0 12px}
+.elist{padding-left:20px;font-size:14px;line-height:1.55}
+.elist li{margin:3px 0}
+.emp-donde{text-align:center}
+.emp-donde p{font-size:15px;margin:4px 0}
+.emp-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.emp-btns .primary{flex:1;min-width:150px;text-align:center;text-decoration:none;display:block;margin-top:8px}
+.emp-btns a.primary{color:var(--crema)!important}
+.emp-btns a.wa{color:#fff!important}
+.emp-nota{font-size:12px;opacity:.65;text-align:center;margin-top:10px}
 #trackPill{display:none;position:fixed;right:14px;top:14px;z-index:35;background:var(--terra);color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 </style>
 </head>
@@ -139,12 +150,29 @@ input,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(
       <div class="box" id="iWaBox" hidden><h4>💬 WhatsApp</h4><p>¿Dudas, reservas o encargos? <a class="wa-link" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p></div>
     </div>
   </section>
+  <section id="empleo" hidden>
+    <h2>Trabaja con nosotros</h2>
+    <p class="emp-intro" id="eIntro"></p>
+    <div class="info">
+      <div class="box"><h4>🤝 Tus derechos como empleado</h4><ul class="elist" id="eDer"></ul></div>
+      <div class="box"><h4>📝 Cómo presentarte</h4><ol class="elist" id="eComo"></ol></div>
+    </div>
+    <div class="box emp-donde">
+      <p>📍 <b id="eDir"></b></p>
+      <p id="eHorWrap">🕗 Recibimos solicitudes: <b id="eHor"></b></p>
+      <div class="emp-btns">
+        <a class="primary" id="eMap" target="_blank" rel="noopener">🗺️ Cómo llegar</a>
+        <a class="primary wa" id="eWa" target="_blank" rel="noopener" hidden>💬 Preguntar por WhatsApp</a>
+      </div>
+    </div>
+    <p class="emp-nota">Las solicitudes se reciben en persona. No pedimos ni guardamos datos por la web.</p>
+  </section>
   <section class="privbox" id="privBox" hidden>
     <p>🔒 <b>No recopilamos información personal de quienes visitan nuestra carta</b> y respetamos tu privacidad.</p>
     <a href="privacidad.html">Leer el aviso de privacidad →</a>
   </section>
 </main>
-<footer>© Las Tres Lucías · Hecho con cariño · <a href="privacidad.html" style="color:inherit">Aviso de privacidad</a><br><span style="font-size:12px;opacity:.75">Web creada por <b>LunaDoggyBru Studios</b></span></footer>
+<footer>© Las Tres Lucías · Hecho con cariño · <a href="#empleo" id="lnkEmpleo" style="color:inherit" hidden>Trabaja con nosotros</a> · <a href="privacidad.html" style="color:inherit">Aviso de privacidad</a><br><span style="font-size:12px;opacity:.75">Web creada por <b>LunaDoggyBru Studios</b></span></footer>
 
 <a class="wafloat wa-link" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" hidden>💬</a>
 <button id="trackPill"></button>
@@ -256,6 +284,7 @@ async function load(){
   $('#bCerrado').hidden = S.abierto || S.modo === 'calc';
   $('#bCalc').hidden = S.modo !== 'calc';
   $('#privBox').hidden = S.modo !== 'calc';
+  renderEmpleo(st);
   const wa = waLinkTo(`Hola, ${st.nombre} 👋 Tengo una consulta: `);
   document.querySelectorAll('.wa-link').forEach(a => { a.hidden = !wa; if (wa) a.href = wa; });
   $('#iWaBox').hidden = !wa;
@@ -275,6 +304,23 @@ async function load(){
   render();
 }
 
+// Sección "Trabaja con nosotros" (todo se edita en el panel del administrador)
+function renderEmpleo(st){
+  const show = S.modo === 'calc' && st.empleo_activo;
+  $('#empleo').hidden = !show; $('#lnkEmpleo').hidden = !show;
+  if (!show) return;
+  const lines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
+  $('#eIntro').textContent = st.empleo_intro || '';
+  $('#eDer').innerHTML = lines(st.empleo_derechos).map(l => `<li>${esc(l)}</li>`).join('');
+  $('#eComo').innerHTML = lines(st.empleo_como).map(l => `<li>${esc(l)}</li>`).join('');
+  const dir = st.empleo_direccion || st.direccion || '';
+  $('#eDir').textContent = dir;
+  $('#eMap').hidden = !dir; $('#eMap').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(st.nombre + ', ' + dir);
+  $('#eHor').textContent = st.empleo_horario || ''; $('#eHorWrap').hidden = !st.empleo_horario;
+  const wa = String(st.empleo_whatsapp || st.whatsapp || '').replace(/\D/g, '');
+  $('#eWa').hidden = !wa;
+  if (wa) $('#eWa').href = `https://wa.me/${wa}?text=${encodeURIComponent(`Hola, ${st.nombre} 👋 Me interesa trabajar con ustedes. ¿Están recibiendo solicitudes?`)}`;
+}
 function render(){
   $('#tabs').innerHTML = S.menu.map((c,i) => `<a href="#c${i}">${esc(c.cat)}</a>`).join('');
   $('#list').innerHTML = S.menu.length ? S.menu.map((c,i) => `

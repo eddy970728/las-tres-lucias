@@ -59,6 +59,10 @@ El administrador los crea en **👥 Personal** con un nombre de usuario (por eje
 4. **Bloquear 🚫.** En un pedido sospechoso se toca dos veces y ese celular ya no puede pedir más. El administrador puede desbloquearlo en 👥 Personal.
 5. **Un pedido pendiente a la vez** por celular. Puede volver a pedir cuando el anterior pasa a "Preparando".
 
+## Trabaja con nosotros
+
+Sección de la carta pública (debajo de Visítanos) con los derechos del empleado, cómo presentarse, dirección, horario de recepción y WhatsApp. Todo se edita en **Ajustes → 💼 Trabaja con nosotros** (solo el administrador) y se puede ocultar cuando no buscan personal.
+
 ## Privacidad
 
 - **Aviso de privacidad:** `privacidad.html` (enlace al pie de la carta y pestaña 🔒 Privacidad del panel, para administrador y gestores).

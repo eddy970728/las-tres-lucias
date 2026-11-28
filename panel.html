@@ -294,6 +294,21 @@ body:not(.rol-admin) .admin-only{display:none!important}
         </div>
         <button class="btn" style="margin-top:16px">Guardar ajustes</button>
       </form>
+      <form class="form admin-only" id="fEmp" style="margin-top:16px">
+        <h3>💼 Trabaja con nosotros <span class="hint">(solo el administrador)</span></h3>
+        <p class="hint">Sección de la carta pública (la que se abre sin QR), debajo de Visítanos.</p>
+        <label class="toggle" style="margin-top:10px"><input type="checkbox" id="eActivo" class="cb"> Mostrar la sección (desmárcalo cuando no estén buscando personal)</label>
+        <label>Texto de presentación</label><textarea id="eIntroIn" rows="3" maxlength="400"></textarea>
+        <label>Derechos del empleado <span class="hint">(uno por línea)</span></label><textarea id="eDerIn" rows="8" maxlength="1500"></textarea>
+        <label>Cómo presentarse <span class="hint">(un paso por línea)</span></label><textarea id="eComoIn" rows="5" maxlength="1000"></textarea>
+        <label>Horario para recibir solicitudes</label><input id="eHorIn" maxlength="100">
+        <label>Dirección para presentarse <span class="hint">(vacío = la dirección de la cafetería)</span></label><input id="eDirIn" maxlength="150">
+        <label>WhatsApp para consultas de empleo <span class="hint">(vacío = el WhatsApp de contacto · con código de país)</span></label><input id="eWaIn" inputmode="numeric" maxlength="20">
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn">Guardar sección</button>
+          <a class="btn sec" href="./#empleo" target="_blank" rel="noopener" style="text-decoration:none">Ver cómo queda ↗</a>
+        </div>
+      </form>
       <form class="form" id="fPass" style="margin-top:16px">
         <h3>Mi cuenta</h3>
         <div class="hint" id="meInfo"></div>
@@ -507,6 +522,9 @@ async function loadSettings(){
   $('#sHorario').value = data.horario || ''; $('#sDir').value = data.direccion || ''; $('#sTel').value = data.telefono || ''; $('#sWa').value = data.whatsapp || ''; $('#sMesas').value = data.num_mesas; $('#sAuto').value = String(data.auto_cierre_min);
   paintAbierto();
   if (P.menu.length) renderMenu();
+  $('#eActivo').checked = !!data.empleo_activo; $('#eIntroIn').value = data.empleo_intro || '';
+  $('#eDerIn').value = data.empleo_derechos || ''; $('#eComoIn').value = data.empleo_como || '';
+  $('#eHorIn').value = data.empleo_horario || ''; $('#eDirIn').value = data.empleo_direccion || ''; $('#eWaIn').value = data.empleo_whatsapp || '';
 }
 function paintAbierto(){
   const on = P.settings?.abierto;
@@ -846,6 +864,17 @@ $('#secList').addEventListener('click', async e => {
     P.cats.splice(k, 1); renderSecs(); renderMenu(); toast('Sección eliminada');
   }
 });
+
+// ---------- Trabaja con nosotros (admin) ----------
+$('#fEmp').onsubmit = async e => {
+  e.preventDefault();
+  const upd = { empleo_activo: $('#eActivo').checked, empleo_intro: $('#eIntroIn').value.trim(), empleo_derechos: $('#eDerIn').value.trim(),
+                empleo_como: $('#eComoIn').value.trim(), empleo_horario: $('#eHorIn').value.trim(),
+                empleo_direccion: $('#eDirIn').value.trim() || null, empleo_whatsapp: $('#eWaIn').value.replace(/\D/g,'') || null };
+  const { error } = await db.from('settings').update(upd).eq('id', 1);
+  if (error) return toast('Error: ' + error.message);
+  Object.assign(P.settings, upd); toast('Sección "Trabaja con nosotros" guardada ✔');
+};
 
 // ---------- Mi cuenta ----------
 $('#fPass').onsubmit = async e => {
