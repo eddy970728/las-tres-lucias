@@ -1,0 +1,3 @@
+-- Anti-troll: mesas abiertas/cerradas (abierta_hasta), estado 'por_confirmar' y 'rechazado',
+-- bloqueo por dispositivo (tabla bloqueados), un pedido pendiente por dispositivo,
+-- place_order(p_mesa, p_cliente, p_nota, p_items, p_device). Ver proyecto Supabase para el SQL completo.

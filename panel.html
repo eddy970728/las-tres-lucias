@@ -54,6 +54,16 @@ main{padding:18px;max-width:1400px;margin:0 auto}
 .col h2{font-size:15px;text-transform:uppercase;letter-spacing:1px;padding:4px 6px 10px;display:flex;justify-content:space-between}
 .col h2 span{background:#fff;border-radius:99px;padding:0 9px}
 .order{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;border-left:6px solid var(--terra);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.order.por_confirmar{border-left-color:#E0A800;background:#FFFBEA}
+.mesas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.mesas .lbl{font-size:13px;font-weight:600;margin-right:4px}
+.mchip{padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;background:#fff;border:1.5px solid #CFC3AB;color:#777}
+.mchip.on{background:#E3F4EA;border-color:#3fae6a;color:#1d6b3d}
+.mchip small{display:block;font-weight:400;font-size:11px}
+.pc{background:#FFF3C4;border:2px solid #E0A800;border-radius:12px;padding:12px;margin-bottom:14px}
+.pc h2{font-size:15px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.pc h2 span{background:#fff;border-radius:99px;padding:0 9px}
+.pcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:10px}
 .order.preparando{border-left-color:var(--oro)}
 .order.listo{border-left-color:#3fae6a}
 .order.fresh{animation:flash 1s ease 4}
@@ -197,6 +207,12 @@ body:not(.rol-admin) .admin-only{display:none!important}
         <div class="stat">Total hoy (sin cancelados)<b id="stT">0 CUP</b></div>
         <div class="stat" id="stLive">⏳ Conectando…</div>
       </div>
+      <div class="mesas" id="mesas"></div>
+      <div class="pc" id="pcBox" hidden>
+        <h2>⚠️ Por confirmar <span id="cPC">0</span></h2>
+        <p class="hint">Pedidos de mesas cerradas. Mira si hay gente en esa mesa: <b>Confirmar</b> si hay clientes, <b>Rechazar</b> si está vacía.</p>
+        <div id="colPC" class="pcgrid"></div>
+      </div>
       <div class="cols">
         <div class="col"><h2>🔔 Nuevos <span id="cN">0</span></h2><div id="colN"></div></div>
         <div class="col"><h2>🍳 Preparando <span id="cP">0</span></h2><div id="colP"></div></div>
@@ -268,6 +284,10 @@ body:not(.rol-admin) .admin-only{display:none!important}
         <label>Horario</label><input id="sHorario">
         <label>Dirección</label><input id="sDir">
         <label>Teléfono</label><input id="sTel">
+        <label>Cantidad de mesas</label><input id="sMesas" type="number" min="1" max="60" step="1">
+        <label>Cierre automático de mesa (sin pedidos nuevos)</label>
+        <select id="sAuto"><option value="30">30 minutos</option><option value="60">1 hora</option><option value="90">1 hora y media</option><option value="120">2 horas</option><option value="180">3 horas</option><option value="240">4 horas</option></select>
+        <div class="hint">Pasado ese tiempo, los pedidos de esa mesa llegan como "Por confirmar".</div>
         <label>WhatsApp para pedidos (con código de país, solo números)</label><input id="sWa" inputmode="numeric" placeholder="59892222996">
         <div class="hint">Después de pedir, el cliente ve un botón para mandar el pedido a este WhatsApp. Déjalo vacío para no mostrarlo.</div>
         <button class="btn" style="margin-top:16px">Guardar ajustes</button>
@@ -312,6 +332,11 @@ body:not(.rol-admin) .admin-only{display:none!important}
               <div id="newCodeTxt" style="font-size:22px;font-weight:700;letter-spacing:2px;margin-top:6px;font-family:monospace"></div>
             </div>
           </div>
+        </div>
+        <div class="form" style="grid-column:1/-1;order:3">
+          <h3>🚫 Celulares bloqueados</h3>
+          <p class="hint">Se bloquean desde un pedido con el botón 🚫. Sus pedidos se rechazan solos.</p>
+          <div id="blqList" style="margin-top:8px"></div>
         </div>
         <form class="form" id="fStaff">
           <h3>Crear gestor</h3>
@@ -404,7 +429,7 @@ async function start(){
   $('#who').textContent = (rol === 'admin' ? '👑 Administrador' : '🧑‍🍳 Gestor') + ' · ' + P.nombre;
   $('#meInfo').textContent = `${P.nombre} · ${rol === 'admin' ? 'Administrador' : 'Gestor'}`;
   $('#login').style.display = 'none'; $('#app').style.display = 'block';
-  if (rol === 'admin'){ initVentas(); loadStaff(); }
+  if (rol === 'admin'){ initVentas(); loadStaff(); loadBloq(); }
   await Promise.all([loadSettings(), loadOrders(), loadMenu()]);
   subscribe();
   initQR();
@@ -447,7 +472,7 @@ async function loadSettings(){
   if (error) return toast('Error cargando ajustes');
   P.settings = data;
   $('#sNombre').value = data.nombre; $('#sTasa').value = Number(data.tasa);
-  $('#sHorario').value = data.horario || ''; $('#sDir').value = data.direccion || ''; $('#sTel').value = data.telefono || ''; $('#sWa').value = data.whatsapp || '';
+  $('#sHorario').value = data.horario || ''; $('#sDir').value = data.direccion || ''; $('#sTel').value = data.telefono || ''; $('#sWa').value = data.whatsapp || ''; $('#sMesas').value = data.num_mesas; $('#sAuto').value = String(data.auto_cierre_min);
   paintAbierto();
   if (P.menu.length) renderMenu();
 }
@@ -465,10 +490,10 @@ $('#tgAbierto').onclick = async () => {
 };
 $('#fSet').onsubmit = async e => {
   e.preventDefault();
-  const upd = { nombre: $('#sNombre').value.trim(), tasa: Number($('#sTasa').value), horario: $('#sHorario').value.trim(), direccion: $('#sDir').value.trim(), telefono: $('#sTel').value.trim(), whatsapp: $('#sWa').value.replace(/\D/g,'') };
+  const upd = { nombre: $('#sNombre').value.trim(), tasa: Number($('#sTasa').value), horario: $('#sHorario').value.trim(), direccion: $('#sDir').value.trim(), telefono: $('#sTel').value.trim(), whatsapp: $('#sWa').value.replace(/\D/g,''), num_mesas: Number($('#sMesas').value) || 8, auto_cierre_min: Number($('#sAuto').value) };
   const { error } = await db.from('settings').update(upd).eq('id', 1);
   if (error) return toast('Error: ' + error.message);
-  Object.assign(P.settings, upd); toast('Ajustes guardados ✔'); renderMenu(); renderOrders();
+  Object.assign(P.settings, upd); toast('Ajustes guardados ✔'); renderMesas(); renderMenu(); renderOrders();
 };
 
 // ---------- Pedidos ----------
@@ -480,9 +505,10 @@ async function loadOrders(){
     .gte('created_at', since).order('created_at', { ascending: true });
   if (error){ toast('Error cargando pedidos'); console.error(error); return; }
   const hoy = startOfDay();
-  const data = rows.filter(o => ['nuevo','preparando','listo'].includes(o.estado) || ts(o) >= hoy);
+  const data = rows.filter(o => ['por_confirmar','nuevo','preparando','listo'].includes(o.estado) || ts(o) >= hoy);
   const prev = new Set(P.orders.map(o => o.id));
-  const nuevos = data.filter(o => o.estado === 'nuevo' && !prev.has(o.id));
+  const nuevos = data.filter(o => ['nuevo','por_confirmar'].includes(o.estado) && !prev.has(o.id));
+  loadMesas();
   P.orders = data;
   if (!P.first && nuevos.length){ beep(); nuevos.forEach(o => P.seen.add(o.id)); flashTitle(nuevos.length); }
   P.first = false;
@@ -493,6 +519,7 @@ function mins(ts){ const m = Math.floor((Date.now() - new Date(ts)) / 60000); re
 const NEXT = { nuevo: ['preparando','Preparar ▶'], preparando: ['listo','Listo ✔'], listo: ['entregado','Entregado'] };
 function orderHTML(o, fresh){
   const usd = (Number(o.total_cup) / Number(o.tasa)).toFixed(2);
+  if (o.estado === 'por_confirmar') return orderPC(o, fresh, usd);
   const [nx, lbl] = NEXT[o.estado];
   return `<div class="order ${o.estado} ${fresh ? 'fresh' : ''}" data-id="${o.id}">
     <div class="oh"><span class="n">#${o.numero}</span><span class="where">${o.mesa ? 'Mesa ' + esc(o.mesa) : '🥡 ' + esc(o.cliente || 'Para llevar')}</span>
@@ -500,15 +527,31 @@ function orderHTML(o, fresh){
     <ul>${(o.order_items || []).map(i => `<li><b>${i.cantidad}×</b> ${esc(i.nombre)}</li>`).join('')}</ul>
     ${o.nota ? `<div class="note">📝 ${esc(o.nota)}</div>` : ''}
     <div class="of"><span class="tot">${fCUP(o.total_cup)}<small>≈ $${usd} USD</small></span>
-      <span class="acts">${o.estado === 'nuevo' ? `<button class="btn sm sec" data-st="cancelado" title="Cancelar">✕</button>` : ''}
+      <span class="acts">${o.estado === 'nuevo' ? `${o.device ? '<button class="btn sm sec" data-blk title="Bloquear este celular">🚫</button>' : ''}<button class="btn sm sec" data-st="cancelado" title="Cancelar">✕</button>` : ''}
+      ${o.estado === 'listo' && o.mesa && mesaAbierta(o.mesa) ? `<button class="btn sm sec" data-close="${esc(o.mesa)}" title="Los clientes se fueron">🔒 Cerrar mesa</button>` : ''}
       <button class="btn sm" data-st="${nx}">${lbl}</button></span></div>
+  </div>`;
+}
+function orderPC(o, fresh, usd){
+  return `<div class="order por_confirmar ${fresh ? 'fresh' : ''}" data-id="${o.id}">
+    <div class="oh"><span class="n">#${o.numero}</span><span class="where">Mesa ${esc(o.mesa)} <small style="font-weight:400">(cerrada)</small></span>
+      <span class="t">${hhmm(o.created_at)} · ${mins(o.created_at)}</span></div>
+    <ul>${(o.order_items || []).map(i => `<li><b>${i.cantidad}×</b> ${esc(i.nombre)}</li>`).join('')}</ul>
+    ${o.nota ? `<div class="note">📝 ${esc(o.nota)}</div>` : ''}
+    <div class="of"><span class="tot">${fCUP(o.total_cup)}<small>≈ $${usd} USD</small></span>
+      <span class="acts">${o.device ? '<button class="btn sm sec" data-blk title="Rechazar y bloquear este celular">🚫 Bloquear</button>' : ''}
+      <button class="btn sm red" data-st="rechazado">Rechazar</button>
+      <button class="btn sm" data-st="nuevo">✔ Confirmar</button></span></div>
   </div>`;
 }
 function renderOrders(fresh = []){
   const by = s => P.orders.filter(o => o.estado === s);
+  const pc = by('por_confirmar');
+  $('#pcBox').hidden = !pc.length; $('#cPC').textContent = pc.length;
+  $('#colPC').innerHTML = pc.map(o => orderHTML(o, fresh.includes(o.id))).join('');
   const fill = (el, cnt, list) => { $(el).innerHTML = list.length ? list.map(o => orderHTML(o, fresh.includes(o.id))).join('') : '<p class="empty">Nada por aquí</p>'; $(cnt).textContent = list.length; };
   fill('#colN', '#cN', by('nuevo')); fill('#colP', '#cP', by('preparando')); fill('#colL', '#cL', by('listo'));
-  const hoy = P.orders.filter(o => ts(o) >= startOfDay() && o.estado !== 'cancelado');
+  const hoy = P.orders.filter(o => ts(o) >= startOfDay() && ['nuevo','preparando','listo','entregado'].includes(o.estado));
   $('#stN').textContent = hoy.length;
   $('#stT').textContent = fCUP(hoy.reduce((s,o) => s + Number(o.total_cup), 0));
 }
@@ -520,7 +563,49 @@ document.addEventListener('click', async e => {
   const { error } = await db.from('orders').update({ estado }).eq('id', id);
   if (error){ b.disabled = false; return toast('No se pudo actualizar'); }
   const o = P.orders.find(x => x.id === id); if (o) o.estado = estado;
+  if (estado === 'nuevo') { toast(`Mesa ${o?.mesa} confirmada: queda abierta ✔`); loadMesas(); }
+  if (estado === 'rechazado') toast('Pedido rechazado');
   renderOrders();
+});
+// Bloquear celular (doble toque): rechaza el pedido y bloquea el dispositivo
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-blk]'); if (!b) return;
+  if (!b.dataset.armed){ const t = b.textContent; b.dataset.armed = 1; b.textContent = '¿Bloquear?'; b.classList.add('red'); b.classList.remove('sec');
+    setTimeout(() => { if (b.isConnected){ delete b.dataset.armed; b.textContent = t; b.classList.remove('red'); b.classList.add('sec'); } }, 3000); return; }
+  const o = P.orders.find(x => x.id === b.closest('[data-id]').dataset.id); if (!o) return;
+  const motivo = `Pedido #${o.numero} · ${o.mesa ? 'Mesa ' + o.mesa : (o.cliente || 'para llevar')}`;
+  const r1 = await db.from('bloqueados').insert({ device: o.device, motivo });
+  if (r1.error && !/duplicate/i.test(r1.error.message)) return toast('Error: ' + r1.error.message);
+  await db.from('orders').update({ estado: 'rechazado' }).eq('id', o.id);
+  o.estado = 'rechazado'; renderOrders(); toast('Celular bloqueado y pedido rechazado'); if (P.rol === 'admin') loadBloq();
+});
+// ---------- Mesas ----------
+P.mesas = {};
+const mesaAbierta = n => { const m = P.mesas[n]; return m && m.abierta_hasta && new Date(m.abierta_hasta) > new Date(); };
+async function loadMesas(){
+  const { data, error } = await db.from('mesas').select('*');
+  if (error) return;
+  P.mesas = {}; data.forEach(m => P.mesas[m.numero] = m); renderMesas();
+}
+function renderMesas(){
+  const n = Number(P.settings?.num_mesas || 8);
+  let h = '<span class="lbl">Mesas:</span>';
+  for (let i = 1; i <= n; i++){
+    const k = String(i), on = mesaAbierta(k);
+    h += `<button class="mchip ${on ? 'on' : ''}" data-mesa="${k}" title="${on ? 'Tocar para cerrar (los clientes se fueron)' : 'Tocar para abrir (llegaron clientes)'}">${on ? '🟢' : '⚪'} ${k}<small>${on ? 'hasta ' + hhmm(P.mesas[k].abierta_hasta) : 'cerrada'}</small></button>`;
+  }
+  $('#mesas').innerHTML = h;
+}
+async function setMesa(k, abrir){
+  const hasta = abrir ? new Date(Date.now() + Number(P.settings?.auto_cierre_min || 120) * 60000).toISOString() : null;
+  const { error } = await db.from('mesas').upsert({ numero: k, abierta_hasta: hasta, updated_at: new Date().toISOString() });
+  if (error) return toast('Error: ' + error.message);
+  P.mesas[k] = { numero: k, abierta_hasta: hasta }; renderMesas(); renderOrders();
+  toast(abrir ? `Mesa ${k} abierta` : `Mesa ${k} cerrada 🔒`);
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-mesa]'); if (c) return setMesa(c.dataset.mesa, !mesaAbierta(c.dataset.mesa));
+  const x = e.target.closest('[data-close]'); if (x) return setMesa(x.dataset.close, false);
 });
 function confirmCancel(b){ // doble toque para cancelar (sin ventanas emergentes)
   if (b.dataset.armed){ return true; }
@@ -543,7 +628,7 @@ function subscribe(){
     .subscribe(st => { $('#stLive').textContent = st === 'SUBSCRIBED' ? '🟢 En vivo' : '🟠 Reconectando…'; });
   // respaldo por si se corta el tiempo real
   setInterval(() => { if (started) loadOrders(); }, 30000);
-  setInterval(() => { if (started) renderOrders(); }, 60000);
+  setInterval(() => { if (started){ renderOrders(); renderMesas(); } }, 60000);
 }
 
 // ---------- Menú ----------
@@ -757,6 +842,18 @@ async function staffCall(body){
   if (error){ let m = error.message; try { m = (await error.context.json()).error || m; } catch(_){} return m; }
   return data?.error || null;
 }
+async function loadBloq(){
+  const { data, error } = await db.from('bloqueados').select('*').order('created_at', { ascending: false });
+  if (error) return;
+  $('#blqList').innerHTML = data.length ? data.map(b => `<div class="secrow" style="grid-template-columns:1fr auto" data-dev="${esc(b.device)}">
+    <span>${esc(b.motivo || 'Sin detalle')} <span class="hint">· ${new Date(b.created_at).toLocaleDateString('es')}</span></span>
+    <button class="btn sm sec" data-unblk>Desbloquear</button></div>`).join('') : '<p class="hint">Nadie bloqueado.</p>';
+}
+$('#blqList').addEventListener('click', async e => {
+  if (!e.target.closest('[data-unblk]')) return;
+  const { error } = await db.from('bloqueados').delete().eq('device', e.target.closest('[data-dev]').dataset.dev);
+  toast(error ? 'Error: ' + error.message : 'Desbloqueado ✔'); loadBloq();
+});
 async function loadStaff(){
   const { data, error } = await db.from('staff').select('*').order('created_at');
   if (error) return toast('Error cargando personal');
@@ -808,6 +905,7 @@ $('#btnRotate').onclick = async () => {
 
 // ---------- QR ----------
 function initQR(){
+  if (P.settings?.num_mesas) $('#qN').value = P.settings.num_mesas;
   const saved = store.get('tl_qr_url');
   $('#qUrl').value = saved || location.href.replace(/panel\.html.*$/, '').replace(/[?#].*$/, '');
   genQR();

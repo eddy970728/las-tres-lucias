@@ -50,6 +50,14 @@ Se entra al panel con **usuario y clave**, sin correo.
 
 El administrador los crea en **👥 Personal** con un nombre de usuario (por ejemplo `María Pérez`) y una clave inicial. Ellos entran al panel con ese usuario y esa clave, y pueden cambiar la clave en **Ajustes → Mi cuenta**.
 
+## Protección contra trolls
+
+1. **Mesas abiertas y cerradas.** Arriba en Pedidos están las mesas: 🟢 abierta, ⚪ cerrada. Se tocan para abrir o cerrar. Cuando los clientes pagan y se van, hay que **cerrar la mesa**. En las tarjetas "Listos" también hay un botón 🔒 Cerrar mesa.
+2. **Por confirmar.** Si llega un pedido de una mesa cerrada, aparece en el recuadro amarillo. Si hay gente en la mesa, se toca **✔ Confirmar** y la mesa queda abierta. Si está vacía, **Rechazar**.
+3. **Cierre automático.** La mesa se cierra sola 2 horas después de su último pedido. El tiempo se cambia en Ajustes.
+4. **Bloquear 🚫.** En un pedido sospechoso se toca dos veces y ese celular ya no puede pedir más. El administrador puede desbloquearlo en 👥 Personal.
+5. **Un pedido pendiente a la vez** por celular. Puede volver a pedir cuando el anterior pasa a "Preparando".
+
 ## Uso diario
 
 - **Activar sonido** (botón arriba en el panel) al abrirlo, para que suene un aviso con cada pedido nuevo.

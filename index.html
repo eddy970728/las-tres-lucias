@@ -178,6 +178,13 @@ const store = {
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
 
+// Identificador anónimo de este celular (para frenar abusos)
+function deviceId(){
+  let d = store.get('tl_dev');
+  if (!d){ d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); store.set('tl_dev', d); }
+  return d;
+}
+const DEVICE = deviceId();
 const S = {
   menu: [], items: {}, cart: {}, cur: 'CUP', tasa: 980, abierto: true,
   mesa: (new URLSearchParams(location.search).get('mesa') || '').trim().slice(0,10) || null,
@@ -268,7 +275,7 @@ async function send(){
   if (cliente) store.set('tl_name', cliente);
   btn.disabled = true; btn.textContent = 'Enviando…';
   const items = Object.entries(S.cart).map(([id,cantidad]) => ({id:Number(id), cantidad}));
-  const { data, error } = await db.rpc('place_order', { p_mesa: S.mesa, p_cliente: cliente, p_nota: $('#nota').value, p_items: items });
+  const { data, error } = await db.rpc('place_order', { p_mesa: S.mesa, p_cliente: cliente, p_nota: $('#nota').value, p_items: items, p_device: DEVICE });
   btn.textContent = 'Enviar pedido';
   if (error){
     msg.textContent = (error.message || 'No se pudo enviar.') ;
@@ -293,7 +300,7 @@ function waLink(numero, cliente){
   store.set('tl_wa', a.href);
 }
 const STEPS = ['nuevo','preparando','listo'];
-const MSGS = { nuevo:'Ya lo recibimos en la cocina.', preparando:'Lo estamos preparando con cariño 🍳', listo: '¡Tu pedido está listo!', entregado:'¡Buen provecho! 😋', cancelado:'El pedido fue cancelado. Consulta con el personal.' };
+const MSGS = { por_confirmar:'Esperando que el personal confirme tu mesa… 👀', rechazado:'Tu pedido no fue aceptado. Si estás en la cafetería, consulta con el personal.', nuevo:'Ya lo recibimos en la cocina.', preparando:'Lo estamos preparando con cariño 🍳', listo: '¡Tu pedido está listo!', entregado:'¡Buen provecho! 😋', cancelado:'El pedido fue cancelado. Consulta con el personal.' };
 async function poll(){
   if (!S.order) return;
   const { data, error } = await db.rpc('order_status', { p_id: S.order });
@@ -307,8 +314,8 @@ async function poll(){
   $('#tTot').textContent = `Total: ${fCUP(o.total_cup)} (≈ $${(o.total_cup / o.tasa).toFixed(2)} USD)`;
   const pill = $('#trackPill');
   pill.style.display = 'block';
-  pill.textContent = o.estado === 'listo' ? `✅ Pedido #${o.numero} listo` : `Pedido #${o.numero}: ${({nuevo:'recibido',preparando:'preparando'})[o.estado] || o.estado}`;
-  if (o.estado === 'entregado' || o.estado === 'cancelado'){
+  pill.textContent = o.estado === 'listo' ? `✅ Pedido #${o.numero} listo` : `Pedido #${o.numero}: ${({por_confirmar:'por confirmar',nuevo:'recibido',preparando:'preparando',rechazado:'no aceptado'})[o.estado] || o.estado}`;
+  if (['entregado','cancelado','rechazado'].includes(o.estado)){
     clearInterval(S.timer); S.timer = null; store.del('tl_order'); store.del('tl_wa');
     setTimeout(() => { pill.style.display = 'none'; }, 15000);
   }
