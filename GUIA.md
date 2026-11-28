@@ -32,7 +32,8 @@ Se entra al panel con **usuario y clave**, sin correo.
 | Ver y mover pedidos | ✅ | ✅ |
 | Crear, editar, ocultar y borrar productos (nombre, descripción, precio en CUP o USD) | ✅ | ✅ |
 | Crear, renombrar, ordenar y borrar secciones (Snacks, Pastas, Bebidas…) | ✅ | ✅ |
-| Cambiar la tasa del dólar, el horario, la dirección y el WhatsApp | ✅ | ✅ |
+| Cambiar la tasa del dólar, el horario y la dirección | ✅ | ✅ |
+| Cambiar el WhatsApp y el teléfono de contacto | ✅ | ❌ |
 | Pausar los pedidos en línea e imprimir los QR | ✅ | ✅ |
 | Ver ventas por día y lo más vendido | ✅ | ❌ |
 | Crear gestores, cambiarles la clave o eliminarlos | ✅ | ❌ |

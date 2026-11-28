@@ -283,13 +283,15 @@ body:not(.rol-admin) .admin-only{display:none!important}
         <div class="hint">Al cambiarla, todos los precios en USD se actualizan solos.</div>
         <label>Horario</label><input id="sHorario">
         <label>Dirección</label><input id="sDir">
-        <label>Teléfono</label><input id="sTel">
         <label>Cantidad de mesas</label><input id="sMesas" type="number" min="1" max="60" step="1">
         <label>Cierre automático de mesa (sin pedidos nuevos)</label>
         <select id="sAuto"><option value="30">30 minutos</option><option value="60">1 hora</option><option value="90">1 hora y media</option><option value="120">2 horas</option><option value="180">3 horas</option><option value="240">4 horas</option></select>
         <div class="hint">Pasado ese tiempo, los pedidos de esa mesa llegan como "Por confirmar".</div>
-        <label>WhatsApp para pedidos (con código de país, solo números)</label><input id="sWa" inputmode="numeric" placeholder="59892222996">
-        <div class="hint">Después de pedir, el cliente ve un botón para mandar el pedido a este WhatsApp. Déjalo vacío para no mostrarlo.</div>
+        <div class="admin-only" style="border:1.5px dashed var(--oro);border-radius:10px;padding:4px 12px 12px;margin-top:14px">
+        <label>📞 Teléfono <span class="hint">(solo el administrador)</span></label><input id="sTel">
+        <label>💬 WhatsApp de contacto y pedidos <span class="hint">(solo el administrador · con código de país, solo números)</span></label><input id="sWa" inputmode="numeric" placeholder="59892222996">
+        <div class="hint">Es el número del botón de WhatsApp de la carta y al que llegan los pedidos enviados por WhatsApp. Déjalo vacío para ocultar el botón.</div>
+        </div>
         <button class="btn" style="margin-top:16px">Guardar ajustes</button>
       </form>
       <form class="form" id="fPass" style="margin-top:16px">
