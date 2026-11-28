@@ -25,37 +25,38 @@
 
 ## Cuentas y permisos
 
-| Permiso | 👑 Administrador (dueño) | 🧑‍🍳 Gestor (encargado) |
+Se entra al panel con **usuario y clave**, sin correo.
+
+| Permiso | 👑 Administrador (Yohan Cobos) | 🧑‍🍳 Gestor (encargado) |
 |---|:-:|:-:|
-| Ver y mover pedidos (Nuevo → Preparando → Listo → Entregado) | ✅ | ✅ |
-| Agregar, editar, ocultar y borrar productos y precios | ✅ | ✅ |
+| Ver y mover pedidos | ✅ | ✅ |
+| Crear, editar, ocultar y borrar productos (nombre, descripción, precio en CUP o USD) | ✅ | ✅ |
+| Crear, renombrar, ordenar y borrar secciones (Snacks, Pastas, Bebidas…) | ✅ | ✅ |
 | Cambiar la tasa del dólar, el horario, la dirección y el WhatsApp | ✅ | ✅ |
-| Pausar o reanudar los pedidos en línea | ✅ | ✅ |
-| Generar e imprimir los QR de las mesas | ✅ | ✅ |
+| Pausar los pedidos en línea e imprimir los QR | ✅ | ✅ |
 | Ver ventas por día y lo más vendido | ✅ | ❌ |
-| Crear cuentas, cambiar roles, resetear claves, eliminar cuentas | ✅ | ❌ |
+| Crear gestores, cambiarles la clave o eliminarlos | ✅ | ❌ |
+| Generar un nuevo código maestro | ✅ | ❌ |
 
-- Cada uno puede cambiar su propia contraseña en **Ajustes → Mi cuenta**.
-- No se puede borrar al último administrador.
+### 🔐 Código maestro (guardarlo a toda costa)
 
-### Crear la primera cuenta de administrador (una sola vez)
+- Con el código maestro se **crea la cuenta del administrador** la primera vez, y también se **recupera** si se olvida la clave.
+- Se usa en el panel con el enlace *"¿Primera vez o perdiste la clave de administrador? Usar código maestro"*: código + usuario `Yohan Cobos` + una clave nueva.
+- Solo se guarda su huella cifrada: **nadie puede volver a verlo**, tampoco Supabase.
+- Tras 10 intentos fallidos se bloquea 1 hora.
+- **Para entregárselo al dueño:** él entra con el código y elige su propia clave. Después, en 👥 Personal → **Generar nuevo código maestro**, crea uno que solo él conozca. El anterior deja de funcionar al instante.
 
-1. En supabase.com → proyecto `las-tres-lucias` → **Authentication → Users → Add user → Create new user**.
-2. Poner el correo del dueño y una contraseña, y marcar **Auto Confirm User**.
-3. Pedirle a Claude que la haga administrador, o ejecutar esto en el **SQL Editor**:
-   ```sql
-   insert into public.staff (user_id, nombre, email, rol)
-   select id, 'Dueño', email, 'admin' from auth.users where email = 'CORREO_DEL_DUEÑO';
-   ```
-4. Desde ahí, el administrador crea la cuenta del gestor en **panel → 👥 Personal**.
+### Gestores
 
-**Recomendado:** en Authentication → Sign In / Providers, desactivar *Allow new users to sign up*. Aunque alguien lograra crearse una cuenta, no podría entrar al panel si no está en la lista del personal.
+El administrador los crea en **👥 Personal** con un nombre de usuario (por ejemplo `María Pérez`) y una clave inicial. Ellos entran al panel con ese usuario y esa clave, y pueden cambiar la clave en **Ajustes → Mi cuenta**.
 
 ## Uso diario
 
 - **Activar sonido** (botón arriba en el panel) al abrirlo, para que suene un aviso con cada pedido nuevo.
-- **Se acabó un producto:** en Menú, desmarcar *Disponible* y se oculta al momento.
-- **Cambió la tasa:** en Ajustes, todos los precios en USD se recalculan solos.
+- **Menú:** arriba está la **tasa del día**. Los productos se ven agrupados por sección, cada uno con su botón ✏️ Editar.
+- **Precio:** se puede escribir en CUP o en USD, y el otro se calcula con la tasa. Se guarda en CUP.
+- **Se acabó un producto:** con el interruptor verde se oculta al momento, sin borrarlo.
+- **Secciones:** con el botón 🗂️ Secciones se agregan, renombran, ordenan con flechas y borran (solo si están vacías). Las secciones vacías no aparecen en la carta.
 - **QR:** en la pestaña QR, poner la dirección de la página de clientes, la cantidad de mesas, **Generar** e **Imprimir**.
 
 ## Seguridad (ya configurada)

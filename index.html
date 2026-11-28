@@ -192,7 +192,7 @@ const alt  = v => S.cur === 'CUP' ? fUSD(v) : fCUP(v);
 async function load(){
   const [s, m] = await Promise.all([
     db.from('settings').select('*').eq('id', 1).single(),
-    db.from('menu_items').select('id,categoria,nombre,descripcion,precio_cup,orden').order('orden').order('id')
+    db.from('menu_items').select('id,nombre,descripcion,precio_cup,orden,categorias(id,nombre,orden)').order('orden').order('id')
   ]);
   if (s.error || m.error){
     $('#list').innerHTML = '<p class="err">No pudimos cargar la carta. Revisa tu conexión y recarga la página.</p>';
@@ -205,8 +205,13 @@ async function load(){
   $('#iHorario').textContent = st.horario || ''; $('#iDir').textContent = st.direccion || ''; $('#iTel').textContent = st.telefono || '';
   $('#bCerrado').hidden = S.abierto;
   S.items = {}; const cats = {};
-  m.data.forEach(i => { i.precio_cup = Number(i.precio_cup); S.items[i.id] = i; (cats[i.categoria] ||= []).push(i); });
-  S.menu = Object.entries(cats).map(([cat, items]) => ({cat, items}));
+  m.data.forEach(i => {
+    i.precio_cup = Number(i.precio_cup); S.items[i.id] = i;
+    const c = i.categorias || { id: 0, nombre: 'Otros', orden: 9999 };
+    (cats[c.id] ||= { cat: c.nombre, orden: c.orden, items: [] }).items.push(i);
+  });
+  // solo secciones con productos, en el orden elegido en el panel
+  S.menu = Object.values(cats).sort((a,b) => a.orden - b.orden);
   // quitar del carrito lo que ya no exista
   for (const id of Object.keys(S.cart)) if (!S.items[id]) delete S.cart[id];
   render();

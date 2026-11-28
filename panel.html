@@ -91,6 +91,44 @@ tr.dirty td{background:#FFF8E1}
 .qr img,.qr svg{width:160px;height:160px;display:block;margin:6px auto}
 .qr p{font-size:12px}
 .qr code{font-size:9px;word-break:break-all;opacity:.55;display:block;margin-top:6px}
+/* Menú (gestión) */
+.mtop{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:stretch;margin-bottom:16px}
+@media(max-width:800px){.mtop{grid-template-columns:1fr}}
+.tasabox{background:var(--verde);color:var(--crema);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:4px double var(--oro)}
+.tasabox .lbl{font-size:13px;opacity:.85}
+.tasabox .big{font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px}
+.tasabox input{width:110px;font-size:20px;font-weight:700;padding:6px 8px;text-align:center}
+.tasabox .btn{background:var(--oro);color:var(--tinta)}
+.tasabox .hint{color:var(--crema);opacity:.75}
+.mtools{display:flex;flex-direction:column;gap:10px;justify-content:center;min-width:260px}
+.big-btn{padding:13px 18px;font-size:16px}
+.mcat{margin-bottom:18px}
+.mcat h3{font-family:'Playfair Display',serif;color:var(--terra);font-size:20px;padding:4px 2px 8px;border-bottom:1px solid var(--linea);margin-bottom:8px}
+.mcat h3 span{font-family:Inter,sans-serif;font-size:12px;background:#E9E2D4;color:var(--tinta);border-radius:99px;padding:1px 8px;vertical-align:middle}
+.prod{display:grid;grid-template-columns:1fr auto auto auto;gap:14px;align-items:center;background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.prod.off{opacity:.6;background:#f7f4ee}
+.pname{font-weight:600;font-size:16px}
+.pdesc{font-size:13px;opacity:.65;margin-top:2px}
+.pprice{text-align:right;font-weight:700;color:var(--verde);white-space:nowrap}
+.pprice small{display:block;font-weight:500;font-size:12px;opacity:.7}
+.agot{font-size:11px;background:#8a8a8a;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle;font-weight:600}
+@media(max-width:600px){.prod{grid-template-columns:1fr auto;}.prod .toggle,.prod [data-edit]{justify-self:end}}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.2s;padding:12px}
+.ovl.open{opacity:1;pointer-events:auto}
+.sheet2{background:var(--crema);border-radius:14px;padding:20px;width:min(520px,100%);max-height:92vh;overflow:auto;border-top:6px double var(--oro)}
+.sheet2 h3{font-family:'Playfair Display',serif;color:var(--verde);font-size:24px}
+.sheet2 label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+.prices{display:flex;align-items:center;gap:10px}
+.pbox{flex:1;display:flex;align-items:center;border:1px solid #CFC3AB;border-radius:8px;background:#fff;overflow:hidden}
+.pbox span{background:#E9E2D4;padding:10px 12px;font-weight:700;font-size:14px}
+.pbox input{border:0;font-size:20px;font-weight:700;padding:8px 10px}
+.eq{font-size:20px;opacity:.6}
+.sbtns{display:flex;gap:8px;margin-top:20px;align-items:center}
+.secrow{display:grid;grid-template-columns:1fr auto auto auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.secrow .cnt{font-size:12px;opacity:.6;white-space:nowrap;padding:0 4px}
+.mcat h3{display:flex;align-items:center;gap:8px}
+.mcat h3 .addhere{margin-left:auto;font-family:Inter,sans-serif;font-size:13px}
+.vacia{font-size:13px;opacity:.55;padding:6px 4px 10px;font-style:italic}
 body:not(.rol-admin) .admin-only{display:none!important}
 .badge{font-size:12px;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:99px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
@@ -114,11 +152,23 @@ body:not(.rol-admin) .admin-only{display:none!important}
   <form class="card" id="fLogin">
     <h1>Las Tres Lucías</h1>
     <p>Panel del personal</p>
-    <label>Correo</label><input type="email" id="lEmail" required autocomplete="username">
+    <label>Usuario</label><input id="lEmail" required autocomplete="username" placeholder="Ej: Yohan Cobos">
     <label>Contraseña</label><input type="password" id="lPass" required autocomplete="current-password">
     <button class="btn" style="width:100%;margin-top:18px;padding:12px">Entrar</button>
     <div class="err" id="lErr"></div>
+    <a href="#" id="toMaster" style="display:block;text-align:center;font-size:13px;color:var(--verde);margin-top:6px">¿Primera vez o perdiste la clave de administrador? Usar código maestro</a>
     <p style="margin:14px 0 0;font-size:11px;text-align:center;opacity:.6">Creado por LunaDoggyBru Studios</p>
+  </form>
+  <form class="card" id="fMaster" hidden>
+    <h1>Código maestro</h1>
+    <p>Crea o recupera la cuenta de administrador. Elige tu propia clave.</p>
+    <label>Código maestro</label><input id="mCode" required autocomplete="off" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" style="text-transform:uppercase;letter-spacing:1px">
+    <label>Usuario del administrador</label><input id="mUser" required value="Yohan Cobos">
+    <label>Nueva clave (mínimo 8)</label><input id="mPass" type="password" minlength="8" required autocomplete="new-password">
+    <label>Repetir clave</label><input id="mPass2" type="password" minlength="8" required autocomplete="new-password">
+    <button class="btn" style="width:100%;margin-top:18px;padding:12px">Entrar como administrador</button>
+    <div class="err" id="mErr"></div>
+    <a href="#" id="toLogin" style="display:block;text-align:center;font-size:13px;color:var(--verde);margin-top:6px">← Volver</a>
   </form>
 </section>
 
@@ -156,16 +206,58 @@ body:not(.rol-admin) .admin-only{display:none!important}
 
     <!-- MENÚ -->
     <section class="view" id="vMenu">
-      <div class="bar">
-        <button class="btn" id="btnAdd">+ Agregar producto</button>
-        <button class="btn sec" id="btnSaveAll">💾 Guardar cambios</button>
-        <span class="hint">Los precios se escriben en CUP; el USD se calcula con la tasa. Desmarca "Disponible" si se acabó un producto.</span>
+      <div class="mtop">
+        <div class="tasabox">
+          <div><div class="lbl">💱 Tasa del día</div><div class="big">1 USD = <input id="mTasa" type="number" min="1" step="1"> CUP</div></div>
+          <button class="btn" id="btnTasa">Guardar tasa</button>
+          <div class="hint" style="flex-basis:100%">Al cambiar la tasa, los precios en dólares se recalculan solos. Los precios en pesos no cambian.</div>
+        </div>
+        <div class="mtools">
+          <div style="display:flex;gap:8px"><button class="btn big-btn" id="btnAdd" style="flex:1">+ Nuevo producto</button><button class="btn big-btn sec" id="btnSec">🗂️ Secciones</button></div>
+          <input id="mBuscar" type="search" placeholder="🔍 Buscar producto…">
+        </div>
       </div>
-      <table>
-        <thead><tr><th>Categoría</th><th>Producto</th><th>Descripción</th><th>Precio CUP</th><th></th><th>Orden</th><th>Disponible</th><th></th></tr></thead>
-        <tbody id="tbMenu"></tbody>
-      </table>
+      <div id="mList"></div>
     </section>
+
+    <!-- Hoja para crear / editar producto -->
+    <div class="ovl" id="ovProd">
+      <form class="sheet2" id="fProd">
+        <h3 id="pTitle">Nuevo producto</h3>
+        <label>Sección</label>
+        <select id="pCat" required></select>
+        <input id="pCatNew" maxlength="40" placeholder="Nombre de la nueva sección (ej: Pastas)" hidden style="margin-top:6px">
+        <label>Nombre</label><input id="pNombre" required maxlength="60" placeholder="Ej: Batido de mamey">
+        <label>Descripción <span class="hint">(opcional)</span></label><textarea id="pDesc" rows="2" maxlength="160" placeholder="Ej: Cremoso, con leche y hielo."></textarea>
+        <label>Precio <span class="hint">(escribe en pesos o en dólares, el otro se calcula solo)</span></label>
+        <div class="prices">
+          <div class="pbox"><span>CUP</span><input id="pCup" type="number" min="0" step="1" required inputmode="numeric"></div>
+          <div class="eq">⇄</div>
+          <div class="pbox"><span>USD</span><input id="pUsd" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        </div>
+        <div class="hint" id="pTasaHint"></div>
+        <label class="toggle" style="margin-top:14px"><input type="checkbox" id="pDisp" class="cb" checked> Disponible (se muestra en la carta)</label>
+        <div class="sbtns">
+          <button type="button" class="btn red" id="pDel">Eliminar</button>
+          <span style="flex:1"></span>
+          <button type="button" class="btn sec" id="pCancel">Cancelar</button>
+          <button class="btn" id="pSave">Guardar</button>
+        </div>
+      </form>
+    </div>
+    <!-- Hoja de secciones -->
+    <div class="ovl" id="ovSec">
+      <div class="sheet2">
+        <h3>🗂️ Secciones de la carta</h3>
+        <p class="hint" style="margin:4px 0 12px">Cambia el nombre tocándolo, ordénalas con las flechas. Las secciones vacías no se muestran a los clientes.</p>
+        <div id="secList"></div>
+        <form id="fSecNew" style="display:flex;gap:8px;margin-top:14px">
+          <input id="secNew" maxlength="40" required placeholder="Nueva sección (ej: Bebidas alcohólicas)">
+          <button class="btn">Añadir</button>
+        </form>
+        <div class="sbtns"><span style="flex:1"></span><button type="button" class="btn sec" id="secClose">Listo</button></div>
+      </div>
+    </div>
 
     <!-- AJUSTES -->
     <section class="view" id="vAjustes">
@@ -209,16 +301,23 @@ body:not(.rol-admin) .admin-only{display:none!important}
     <section class="view admin-only" id="vPersonal">
       <div class="grid2">
         <div>
-          <table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th></th></tr></thead><tbody id="tbStaff"></tbody></table>
-          <p class="hint" style="margin-top:10px"><b>Administrador:</b> todo, más ventas y personal. <b>Gestor:</b> pedidos, menú, precios, tasa, ajustes y QR.</p>
+          <table><thead><tr><th>Usuario</th><th>Rol</th><th></th></tr></thead><tbody id="tbStaff"></tbody></table>
+          <p class="hint" style="margin-top:10px"><b>Administrador:</b> todo, más ventas, personal y código maestro. <b>Gestor:</b> pedidos, menú, precios, tasa, ajustes y QR.</p>
+          <div class="form" style="margin-top:16px">
+            <h3>🔐 Código maestro</h3>
+            <p class="hint">Con él se crea o recupera la cuenta de administrador desde la pantalla de entrada. Si alguien más lo conoce, genera uno nuevo: el anterior deja de funcionar al instante.</p>
+            <button class="btn sec" type="button" id="btnRotate" style="margin-top:10px">Generar nuevo código maestro</button>
+            <div id="newCode" hidden style="margin-top:12px;padding:12px;border:2px dashed var(--terra);border-radius:8px;background:#FFF6E0">
+              <div class="hint">Anótalo y guárdalo en un lugar seguro. <b>No se vuelve a mostrar.</b></div>
+              <div id="newCodeTxt" style="font-size:22px;font-weight:700;letter-spacing:2px;margin-top:6px;font-family:monospace"></div>
+            </div>
+          </div>
         </div>
         <form class="form" id="fStaff">
-          <h3>Crear cuenta</h3>
-          <label>Nombre</label><input id="nNombre" required maxlength="60" placeholder="Ej: María (encargada)">
-          <label>Correo</label><input id="nEmail" type="email" required>
-          <label>Contraseña inicial (mínimo 8)</label><input id="nPass" type="text" minlength="8" required autocomplete="off">
-          <div class="hint">Pásasela a la persona; luego puede cambiarla en Ajustes → Mi cuenta.</div>
-          <label>Rol</label><select id="nRol"><option value="gestor">Gestor (encargado)</option><option value="admin">Administrador</option></select>
+          <h3>Crear gestor</h3>
+          <label>Usuario (con este nombre entra al panel)</label><input id="nNombre" required maxlength="60" placeholder="Ej: María Pérez">
+          <label>Clave inicial (mínimo 8)</label><input id="nPass" type="text" minlength="8" required autocomplete="off">
+          <div class="hint">Pásale usuario y clave a la persona; luego puede cambiar la clave en Ajustes → Mi cuenta.</div>
           <button class="btn" style="margin-top:16px">Crear cuenta</button>
           <div class="err" id="nErr"></div>
         </form>
@@ -257,15 +356,38 @@ const fCUP = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ') + '
 const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2500); };
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 
-const P = { orders: [], menu: [], settings: null, sound: false, channel: null, seen: new Set(), first: true };
+const P = { orders: [], menu: [], cats: [], settings: null, sound: false, channel: null, seen: new Set(), first: true };
 
 // ---------- Sesión ----------
 $('#fLogin').onsubmit = async e => {
   e.preventDefault(); $('#lErr').textContent = '';
-  const { error } = await db.auth.signInWithPassword({ email: $('#lEmail').value.trim(), password: $('#lPass').value });
-  if (error) $('#lErr').textContent = 'Correo o contraseña incorrectos.';
+  const { error } = await db.auth.signInWithPassword({ email: toEmail($('#lEmail').value), password: $('#lPass').value });
+  if (error) $('#lErr').textContent = 'Usuario o clave incorrectos.';
 };
 $('#btnOut').onclick = () => db.auth.signOut();
+// "Yohan Cobos" -> yohan.cobos@tres-lucias.example.com (Supabase pide formato de correo; no se envían emails)
+function toEmail(u){
+  u = String(u || '').trim();
+  if (u.includes('@')) return u.toLowerCase();
+  const slug = u.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+  return slug + '@tres-lucias.example.com';
+}
+const userOf = e => String(e || '').endsWith('@tres-lucias.example.com') ? '' : e;
+$('#toMaster').onclick = e => { e.preventDefault(); $('#fLogin').hidden = true; $('#fMaster').hidden = false; $('#mCode').focus(); };
+$('#toLogin').onclick = e => { e.preventDefault(); $('#fMaster').hidden = true; $('#fLogin').hidden = false; };
+$('#fMaster').onsubmit = async e => {
+  e.preventDefault(); $('#mErr').textContent = '';
+  if ($('#mPass').value !== $('#mPass2').value){ $('#mErr').textContent = 'Las claves no coinciden.'; return; }
+  const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Verificando…';
+  const user = $('#mUser').value.trim();
+  const { data, error } = await db.functions.invoke('gestionar-personal', { body: { action:'claim_master', code: $('#mCode').value, nombre: user, email: toEmail(user), password: $('#mPass').value } });
+  let err = data?.error; if (error){ err = error.message; try { err = (await error.context.json()).error || err; } catch(_){} }
+  btn.disabled = false; btn.textContent = 'Entrar como administrador';
+  if (err){ $('#mErr').textContent = err; return; }
+  const r = await db.auth.signInWithPassword({ email: toEmail(user), password: $('#mPass').value });
+  if (r.error){ $('#mErr').textContent = 'Cuenta lista, pero no se pudo entrar: ' + r.error.message; return; }
+  e.target.reset(); $('#mUser').value = 'Yohan Cobos'; $('#fMaster').hidden = true; $('#fLogin').hidden = false;
+};
 db.auth.onAuthStateChange((ev, session) => { setTimeout(() => session ? start() : stop(), 0); });
 
 let started = false;
@@ -276,9 +398,11 @@ async function start(){
   started = true;
   const [{ data: rol }, { data: { user } }] = await Promise.all([db.rpc('my_role'), db.auth.getUser()]);
   P.rol = rol; P.uid = user?.id; P.email = user?.email;
+  const { data: meRow } = await db.from('staff').select('nombre').eq('user_id', P.uid).maybeSingle();
+  P.nombre = meRow?.nombre || userOf(P.email) || P.email;
   document.body.classList.toggle('rol-admin', rol === 'admin');
-  $('#who').textContent = (rol === 'admin' ? '👑 Administrador' : '🧑‍🍳 Gestor') + ' · ' + (P.email || '');
-  $('#meInfo').textContent = `${P.email} · ${rol === 'admin' ? 'Administrador' : 'Gestor'}`;
+  $('#who').textContent = (rol === 'admin' ? '👑 Administrador' : '🧑‍🍳 Gestor') + ' · ' + P.nombre;
+  $('#meInfo').textContent = `${P.nombre} · ${rol === 'admin' ? 'Administrador' : 'Gestor'}`;
   $('#login').style.display = 'none'; $('#app').style.display = 'block';
   if (rol === 'admin'){ initVentas(); loadStaff(); }
   await Promise.all([loadSettings(), loadOrders(), loadMenu()]);
@@ -325,6 +449,7 @@ async function loadSettings(){
   $('#sNombre').value = data.nombre; $('#sTasa').value = Number(data.tasa);
   $('#sHorario').value = data.horario || ''; $('#sDir').value = data.direccion || ''; $('#sTel').value = data.telefono || ''; $('#sWa').value = data.whatsapp || '';
   paintAbierto();
+  if (P.menu.length) renderMenu();
 }
 function paintAbierto(){
   const on = P.settings?.abierto;
@@ -422,75 +547,180 @@ function subscribe(){
 }
 
 // ---------- Menú ----------
+const tasa = () => Number(P.settings?.tasa || 980);
+const usd2 = cup => (Number(cup) / tasa()).toFixed(2);
 async function loadMenu(){
-  const { data, error } = await db.from('menu_items').select('*').order('orden').order('id');
-  if (error) return toast('Error cargando menú');
-  P.menu = data; renderMenu();
+  const [c, m] = await Promise.all([
+    db.from('categorias').select('*').order('orden').order('id'),
+    db.from('menu_items').select('*').order('orden').order('id')
+  ]);
+  if (c.error || m.error) return toast('Error cargando menú');
+  P.cats = c.data; P.menu = m.data; renderMenu();
 }
-function rowHTML(i){
-  const tasa = Number(P.settings?.tasa || 980);
-  return `<tr data-id="${i.id ?? ''}" class="${i.disponible ? '' : 'off'}">
-    <td><input data-f="categoria" value="${esc(i.categoria)}" list="cats" style="min-width:120px"></td>
-    <td><input data-f="nombre" value="${esc(i.nombre)}" style="min-width:150px"></td>
-    <td><textarea data-f="descripcion" rows="1" style="min-width:200px">${esc(i.descripcion)}</textarea></td>
-    <td><input data-f="precio_cup" type="number" min="0" step="1" value="${Number(i.precio_cup)}" style="width:100px"></td>
-    <td class="usd">$${(Number(i.precio_cup)/tasa).toFixed(2)}</td>
-    <td><input data-f="orden" type="number" value="${i.orden}" style="width:70px"></td>
-    <td style="text-align:center"><input data-f="disponible" type="checkbox" class="cb" ${i.disponible ? 'checked' : ''}></td>
-    <td><button class="btn sm sec" data-del title="Eliminar">🗑</button></td>
-  </tr>`;
-}
+const catName = id => (P.cats.find(c => c.id === id) || {}).nombre || '';
 function renderMenu(){
-  const cats = [...new Set(P.menu.map(i => i.categoria))];
-  $('#tbMenu').innerHTML = P.menu.map(rowHTML).join('') + `<datalist id="cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>`;
+  $('#mTasa').value = tasa();
+  const q = ($('#mBuscar').value || '').trim().toLowerCase();
+  const match = i => !q || (i.nombre + ' ' + catName(i.categoria_id) + ' ' + (i.descripcion||'')).toLowerCase().includes(q);
+  const html = (P.cats || []).map(c => {
+    const list = P.menu.filter(i => i.categoria_id === c.id && match(i));
+    if (q && !list.length) return '';
+    return `<div class="mcat">
+      <h3>${esc(c.nombre)} <span>${list.length}</span><button class="btn sm sec addhere" data-addcat="${c.id}">+ Agregar aquí</button></h3>
+      ${list.length ? list.map(i => `
+        <div class="prod ${i.disponible ? '' : 'off'}" data-id="${i.id}">
+          <div class="pinfo">
+            <div class="pname">${esc(i.nombre)} ${i.disponible ? '' : '<span class="agot">Oculto</span>'}</div>
+            ${i.descripcion ? `<div class="pdesc">${esc(i.descripcion)}</div>` : ''}
+          </div>
+          <div class="pprice">${fCUP(i.precio_cup)}<small>$${usd2(i.precio_cup)} USD</small></div>
+          <label class="toggle" title="Mostrar u ocultar en la carta"><div class="sw ${i.disponible ? 'on' : ''}" data-tg></div></label>
+          <button class="btn sm sec" data-edit>✏️ Editar</button>
+        </div>`).join('') : '<div class="vacia">Sección vacía: no se muestra en la carta hasta que tenga productos.</div>'}
+    </div>`;
+  }).join('');
+  $('#mList').innerHTML = html || '<p class="empty">No hay productos con esa búsqueda.</p>';
 }
-$('#tbMenu').addEventListener('input', e => {
-  const tr = e.target.closest('tr'); tr.classList.add('dirty');
-  if (e.target.dataset.f === 'precio_cup') tr.querySelector('.usd').textContent = '$' + (Number(e.target.value)/Number(P.settings.tasa)).toFixed(2);
-});
-$('#tbMenu').addEventListener('change', async e => {
-  if (e.target.dataset.f !== 'disponible') return;
-  const tr = e.target.closest('tr'); tr.classList.toggle('off', !e.target.checked);
-  if (tr.dataset.id){ await saveRow(tr); toast(e.target.checked ? 'Producto visible' : 'Producto oculto (agotado)'); }
-});
-$('#tbMenu').addEventListener('click', async e => {
-  const b = e.target.closest('[data-del]'); if (!b) return;
-  const tr = b.closest('tr');
-  if (!b.dataset.armed){ b.dataset.armed = 1; b.textContent = '¿Borrar?'; b.classList.add('red'); setTimeout(() => { if (b.isConnected){ delete b.dataset.armed; b.textContent = '🗑'; b.classList.remove('red'); } }, 3000); return; }
-  if (tr.dataset.id){
-    const { error } = await db.from('menu_items').delete().eq('id', tr.dataset.id);
-    if (error) return toast('No se pudo borrar');
+$('#mBuscar').addEventListener('input', renderMenu);
+$('#btnTasa').onclick = async () => {
+  const v = Number($('#mTasa').value);
+  if (!(v > 0)) return toast('Escribe una tasa válida');
+  const { error } = await db.from('settings').update({ tasa: v }).eq('id', 1);
+  if (error) return toast('Error: ' + error.message);
+  P.settings.tasa = v; $('#sTasa').value = v; renderMenu(); renderOrders(); toast(`Tasa actualizada: 1 USD = ${v} CUP ✔`);
+};
+// Disponible / oculto con un toque
+$('#mList').addEventListener('click', async e => {
+  const card = e.target.closest('.prod'); if (!card) return;
+  const it = P.menu.find(i => String(i.id) === card.dataset.id);
+  if (e.target.closest('[data-tg]')){
+    const nuevo = !it.disponible;
+    const { error } = await db.from('menu_items').update({ disponible: nuevo }).eq('id', it.id);
+    if (error) return toast('No se pudo cambiar');
+    it.disponible = nuevo; renderMenu(); toast(nuevo ? `"${it.nombre}" visible en la carta` : `"${it.nombre}" oculto (agotado)`);
+    return;
   }
-  tr.remove(); P.menu = P.menu.filter(i => String(i.id) !== tr.dataset.id); toast('Producto eliminado');
+  if (e.target.closest('[data-edit]')) openProd(it);
 });
-function readRow(tr){
-  const g = f => tr.querySelector(`[data-f="${f}"]`);
-  return { categoria: g('categoria').value.trim(), nombre: g('nombre').value.trim(), descripcion: g('descripcion').value.trim(),
-           precio_cup: Number(g('precio_cup').value), orden: Number(g('orden').value) || 0, disponible: g('disponible').checked };
+$('#mList').addEventListener('click', e => { const b = e.target.closest('[data-addcat]'); if (b) openProd(null, Number(b.dataset.addcat)); });
+// Hoja de producto
+let editing = null;
+function fillCatSelect(sel){
+  $('#pCat').innerHTML = P.cats.map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('') + '<option value="__new">➕ Nueva sección…</option>';
+  if (sel) $('#pCat').value = sel;
+  $('#pCatNew').hidden = $('#pCat').value !== '__new'; $('#pCatNew').required = !$('#pCatNew').hidden;
 }
-async function saveRow(tr){
-  const r = readRow(tr);
-  if (!r.categoria || !r.nombre || !(r.precio_cup >= 0)){ tr.style.outline = '2px solid var(--terra)'; return false; }
-  tr.style.outline = '';
-  const q = tr.dataset.id ? db.from('menu_items').update(r).eq('id', tr.dataset.id).select().single()
-                          : db.from('menu_items').insert(r).select().single();
+$('#pCat').addEventListener('change', () => { fillCatSelect($('#pCat').value); if ($('#pCat').value === '__new') $('#pCatNew').focus(); });
+function openProd(it, catId){
+  editing = it || null;
+  fillCatSelect(it ? it.categoria_id : (catId || P.cats[0]?.id || '__new')); $('#pCatNew').value = '';
+  $('#pTitle').textContent = it ? 'Editar producto' : 'Nuevo producto';
+  $('#pNombre').value = it?.nombre || ''; $('#pDesc').value = it?.descripcion || '';
+  $('#pCup').value = it ? Number(it.precio_cup) : ''; $('#pUsd').value = it ? usd2(it.precio_cup) : '';
+  $('#pDisp').checked = it ? it.disponible : true;
+  $('#pTasaHint').textContent = `Tasa actual: 1 USD = ${tasa()} CUP`;
+  $('#pDel').hidden = !it; $('#pDel').textContent = 'Eliminar'; delete $('#pDel').dataset.armed;
+  $('#ovProd').classList.add('open'); setTimeout(() => $('#pNombre').focus(), 50);
+}
+function closeProd(){ $('#ovProd').classList.remove('open'); editing = null; }
+$('#btnAdd').onclick = () => openProd(null);
+$('#pCancel').onclick = closeProd;
+$('#ovProd').addEventListener('click', e => { if (e.target.id === 'ovProd') closeProd(); });
+$('#pCup').addEventListener('input', () => { const v = $('#pCup').value; $('#pUsd').value = v === '' ? '' : usd2(v); });
+$('#pUsd').addEventListener('input', () => { const v = $('#pUsd').value; $('#pCup').value = v === '' ? '' : Math.round(Number(v) * tasa()); });
+$('#fProd').onsubmit = async e => {
+  e.preventDefault();
+  let catId = $('#pCat').value;
+  if (catId === '__new'){
+    const c = await addCat($('#pCatNew').value); if (!c) return;
+    catId = c.id;
+  }
+  const r = { categoria_id: Number(catId), nombre: $('#pNombre').value.trim(), descripcion: $('#pDesc').value.trim(),
+              precio_cup: Math.round(Number($('#pCup').value)), disponible: $('#pDisp').checked };
+  if (!r.nombre || !($('#pCup').value !== '' && r.precio_cup >= 0)) return toast('Completa nombre y precio');
+  if (!editing){ // nuevo: al final de su sección
+    const enCat = P.menu.filter(i => i.categoria_id === r.categoria_id);
+    r.orden = (enCat.length ? Math.max(...enCat.map(i => i.orden)) : Math.max(0, ...P.menu.map(i => i.orden))) + 1;
+  }
+  $('#pSave').disabled = true;
+  const q = editing ? db.from('menu_items').update(r).eq('id', editing.id).select().single()
+                    : db.from('menu_items').insert(r).select().single();
   const { data, error } = await q;
-  if (error){ toast('Error: ' + error.message); return false; }
-  tr.dataset.id = data.id; tr.classList.remove('dirty');
+  $('#pSave').disabled = false;
+  if (error) return toast('Error: ' + error.message);
   const k = P.menu.findIndex(i => i.id === data.id); if (k >= 0) P.menu[k] = data; else P.menu.push(data);
-  return true;
+  P.menu.sort((a,b) => a.orden - b.orden || a.id - b.id);
+  const fue = editing ? 'actualizado' : 'agregado';
+  closeProd(); renderMenu(); toast(`"${data.nombre}" ${fue} ✔`);
+};
+$('#pDel').onclick = async () => {
+  const b = $('#pDel');
+  if (!b.dataset.armed){ b.dataset.armed = 1; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { if (b.dataset.armed){ delete b.dataset.armed; b.textContent = 'Eliminar'; } }, 3000); return; }
+  const { error } = await db.from('menu_items').delete().eq('id', editing.id);
+  if (error) return toast('No se pudo eliminar');
+  const n = editing.nombre; P.menu = P.menu.filter(i => i.id !== editing.id); closeProd(); renderMenu(); toast(`"${n}" eliminado`);
+};
+
+// ---------- Secciones ----------
+async function addCat(nombre){
+  nombre = String(nombre || '').trim();
+  if (!nombre){ toast('Escribe el nombre de la sección'); return null; }
+  if (P.cats.some(c => c.nombre.toLowerCase() === nombre.toLowerCase())){ toast('Ya existe esa sección'); return null; }
+  const orden = Math.max(0, ...P.cats.map(c => c.orden)) + 1;
+  const { data, error } = await db.from('categorias').insert({ nombre, orden }).select().single();
+  if (error){ toast('Error: ' + error.message); return null; }
+  P.cats.push(data); renderMenu(); renderSecs(); toast(`Sección "${nombre}" creada ✔`);
+  return data;
 }
-$('#btnSaveAll').onclick = async () => {
-  const rows = [...document.querySelectorAll('#tbMenu tr.dirty')];
-  if (!rows.length) return toast('No hay cambios');
-  let ok = 0; for (const tr of rows) if (await saveRow(tr)) ok++;
-  toast(ok === rows.length ? `✔ ${ok} producto(s) guardado(s)` : `Guardados ${ok} de ${rows.length}. Revisa los marcados en rojo.`);
-};
-$('#btnAdd').onclick = () => {
-  const max = Math.max(0, ...P.menu.map(i => i.orden));
-  $('#tbMenu').insertAdjacentHTML('afterbegin', rowHTML({ categoria:'', nombre:'', descripcion:'', precio_cup:0, orden:max+1, disponible:true }));
-  const tr = $('#tbMenu tr'); tr.classList.add('dirty'); tr.querySelector('input').focus();
-};
+function renderSecs(){
+  $('#secList').innerHTML = P.cats.map((c, k) => {
+    const n = P.menu.filter(i => i.categoria_id === c.id).length;
+    return `<div class="secrow" data-cid="${c.id}">
+      <input value="${esc(c.nombre)}" maxlength="40" data-ren>
+      <span class="cnt">${n} prod.</span>
+      <button type="button" class="btn sm sec" data-up ${k === 0 ? 'disabled' : ''}>▲</button>
+      <button type="button" class="btn sm sec" data-down ${k === P.cats.length - 1 ? 'disabled' : ''}>▼</button>
+      <button type="button" class="btn sm sec" data-cdel title="Eliminar sección">🗑</button>
+    </div>`;
+  }).join('');
+}
+$('#btnSec').onclick = () => { renderSecs(); $('#ovSec').classList.add('open'); };
+$('#secClose').onclick = () => $('#ovSec').classList.remove('open');
+$('#ovSec').addEventListener('click', e => { if (e.target.id === 'ovSec') $('#ovSec').classList.remove('open'); });
+$('#fSecNew').onsubmit = async e => { e.preventDefault(); if (await addCat($('#secNew').value)) $('#secNew').value = ''; };
+$('#secList').addEventListener('change', async e => {
+  if (!e.target.matches('[data-ren]')) return;
+  const id = Number(e.target.closest('[data-cid]').dataset.cid), c = P.cats.find(x => x.id === id);
+  const nombre = e.target.value.trim();
+  if (!nombre || nombre === c.nombre){ e.target.value = c.nombre; return; }
+  const { error } = await db.from('categorias').update({ nombre }).eq('id', id);
+  if (error){ e.target.value = c.nombre; return toast(/duplicate|unique/i.test(error.message) ? 'Ya existe esa sección' : 'Error: ' + error.message); }
+  c.nombre = nombre; renderMenu(); toast('Sección renombrada ✔');
+});
+$('#secList').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-ren]')){ e.preventDefault(); e.target.blur(); } });
+$('#secList').addEventListener('click', async e => {
+  const row = e.target.closest('[data-cid]'); if (!row) return;
+  const id = Number(row.dataset.cid), k = P.cats.findIndex(x => x.id === id);
+  if (e.target.closest('[data-up]') || e.target.closest('[data-down]')){
+    const j = e.target.closest('[data-up]') ? k - 1 : k + 1;
+    if (j < 0 || j >= P.cats.length) return;
+    [P.cats[k], P.cats[j]] = [P.cats[j], P.cats[k]];
+    P.cats.forEach((c, i) => c.orden = i + 1);
+    renderSecs(); renderMenu();
+    const res = await Promise.all([P.cats[k], P.cats[j]].map(c => db.from('categorias').update({ orden: c.orden }).eq('id', c.id)));
+    if (res.some(r => r.error)) toast('No se pudo guardar el orden'); else toast('Orden guardado ✔');
+    return;
+  }
+  const del = e.target.closest('[data-cdel]');
+  if (del){
+    const n = P.menu.filter(i => i.categoria_id === id).length;
+    if (n) return toast(`Primero mueve o borra sus ${n} producto(s)`);
+    if (!del.dataset.armed){ del.dataset.armed = 1; del.textContent = '¿Borrar?'; del.classList.add('red'); setTimeout(() => { if (del.isConnected){ delete del.dataset.armed; del.textContent = '🗑'; del.classList.remove('red'); } }, 3000); return; }
+    const { error } = await db.from('categorias').delete().eq('id', id);
+    if (error) return toast('Error: ' + error.message);
+    P.cats.splice(k, 1); renderSecs(); renderMenu(); toast('Sección eliminada');
+  }
+});
 
 // ---------- Mi cuenta ----------
 $('#fPass').onsubmit = async e => {
@@ -533,18 +763,12 @@ async function loadStaff(){
   $('#tbStaff').innerHTML = data.map(u => {
     const yo = u.user_id === P.uid;
     return `<tr data-uid="${u.user_id}">
-      <td>${esc(u.nombre || '—')}${yo ? ' <span class="hint">(tú)</span>' : ''}</td><td>${esc(u.email || '')}</td>
-      <td>${yo ? `<span class="rolp ${u.rol}">${u.rol === 'admin' ? 'Administrador' : 'Gestor'}</span>`
-        : `<select data-rol style="width:auto"><option value="gestor" ${u.rol==='gestor'?'selected':''}>Gestor</option><option value="admin" ${u.rol==='admin'?'selected':''}>Administrador</option></select>`}</td>
-      <td style="white-space:nowrap">${yo ? '' : `<button class="btn sm sec" data-pw>🔑 Nueva clave</button> <button class="btn sm sec" data-rm>🗑</button>`}</td>
+      <td>${esc(u.nombre || userOf(u.email) || '—')}${yo ? ' <span class="hint">(tú)</span>' : ''}</td>
+      <td><span class="rolp ${u.rol}">${u.rol === 'admin' ? 'Administrador' : 'Gestor'}</span></td>
+      <td style="white-space:nowrap">${yo || u.rol === 'admin' ? '' : `<button class="btn sm sec" data-pw>🔑 Nueva clave</button> <button class="btn sm sec" data-rm>🗑</button>`}</td>
     </tr>`;
   }).join('');
 }
-$('#tbStaff').addEventListener('change', async e => {
-  if (!e.target.matches('[data-rol]')) return;
-  const err = await staffCall({ action:'set_role', user_id: e.target.closest('tr').dataset.uid, rol: e.target.value });
-  toast(err ? 'Error: ' + err : 'Rol actualizado ✔'); loadStaff();
-});
 $('#tbStaff').addEventListener('click', async e => {
   const tr = e.target.closest('tr'); if (!tr) return;
   const pw = e.target.closest('[data-pw]'), rm = e.target.closest('[data-rm]');
@@ -567,10 +791,19 @@ $('#tbStaff').addEventListener('click', async e => {
 $('#fStaff').onsubmit = async e => {
   e.preventDefault(); $('#nErr').textContent = '';
   const btn = e.target.querySelector('button'); btn.disabled = true;
-  const err = await staffCall({ action:'create', nombre: $('#nNombre').value, email: $('#nEmail').value, password: $('#nPass').value, rol: $('#nRol').value });
+  const nombre = $('#nNombre').value.trim();
+  const err = await staffCall({ action:'create', nombre, email: toEmail(nombre), password: $('#nPass').value });
   btn.disabled = false;
   if (err){ $('#nErr').textContent = err; return; }
-  e.target.reset(); toast('Cuenta creada ✔'); loadStaff();
+  e.target.reset(); toast('Gestor creado ✔'); loadStaff();
+};
+$('#btnRotate').onclick = async () => {
+  const b = $('#btnRotate');
+  if (!b.dataset.armed){ b.dataset.armed = 1; b.textContent = '¿Seguro? El código actual dejará de servir'; b.classList.add('red'); setTimeout(() => { if (b.isConnected){ delete b.dataset.armed; b.textContent = 'Generar nuevo código maestro'; b.classList.remove('red'); } }, 4000); return; }
+  delete b.dataset.armed; b.textContent = 'Generar nuevo código maestro'; b.classList.remove('red');
+  const { data, error } = await db.functions.invoke('gestionar-personal', { body: { action:'rotate_master' } });
+  if (error || !data?.code){ let m = error?.message || data?.error; try { m = (await error.context.json()).error || m; } catch(_){} return toast('Error: ' + m); }
+  $('#newCodeTxt').textContent = data.code; $('#newCode').hidden = false;
 };
 
 // ---------- QR ----------
