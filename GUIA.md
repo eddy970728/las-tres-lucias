@@ -84,6 +84,17 @@ Sección de la carta pública (debajo de Visítanos) con los derechos del emplea
 - **App instalable** (manifest + `sw.js`) para la carta y el panel, e **interfaz para celular y tableta**.
 - **App de Windows:** la carpeta `app-windows/` (Electron) la construye GitHub Actions al cambiarla. Se descarga desde [Releases](https://github.com/eddy970728/las-tres-lucias/releases/latest/download/Panel-Las-Tres-Lucias.exe). El ícono es la taza de las tres Lucías (`icons/logo/las-tres-lucias.svg`).
 
+## Fase 3: pedidos del local y caja
+
+- **➕ Pedido en el local** (en Pedidos y en Caja): para lo que piden en persona o por teléfono. Se tocan los platos (con buscador y secciones), se elige mesa o mostrador y se envía a cocina o se marca como entregado y cobrado. Entra en las ventas con la etiqueta 🏪 Local.
+- **🧾 Caja** (gestor: hoy y ayer · administrador: cualquier día):
+  - Resumen del día: pedidos web y local, esperado en caja, pérdidas y pendientes.
+  - **Pérdidas:** productos vencidos, rotos, invitaciones, etc., con motivo.
+  - **Cierre de caja:** efectivo contado en CUP y USD. Si no coincide con lo esperado, la **justificación es obligatoria** (también la exige la base de datos). Se marca qué empleados trabajaron.
+  - **📥 Exportar el día (Excel):** resumen con el encargado que cerró la caja, quién exportó, contado, diferencia, justificación y empleados; además pedidos, detalle, lo vendido y pérdidas.
+- **👷 Empleados (opcional, en Personal):** nombre y cargo del resto del personal, sin cuenta. Si se registran, aparecen en el cierre y en el informe.
+- **App de Windows 1.0.2:** instalador de un clic con acceso directo y pantalla de carga con el logo. Si no hay internet, lo dice y reintenta.
+
 ## Uso diario
 
 - **Activar sonido** (botón arriba en el panel) al abrirlo, para que suene un aviso con cada pedido nuevo.

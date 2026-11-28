@@ -1,0 +1,3 @@
+-- Fase 3: orders.origen ('web'|'local') y creado_por; crear_pedido_local(mesa, cliente, nota, items, estado) solo personal;
+-- empleados (registro opcional, solo admin edita); perdidas + registrar_perdida(); cierres (1 por día, justificación
+-- obligatoria si hay diferencia) + guardar_cierre(); resumen_dia(); puede_dia(): gestor hoy/ayer, admin cualquier día.

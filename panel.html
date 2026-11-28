@@ -197,6 +197,40 @@ tr.dirty td{background:#FFF8E1}
 }
 @media(max-width:760px){.cols{grid-template-columns:1fr}.col{min-height:0}.col .empty{padding:12px 0}}
 @media(min-width:761px) and (max-width:900px){.cols{grid-template-columns:repeat(3,1fr)}.order{padding:10px}.order ul{font-size:14px}}
+.cxline{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--linea);font-size:15px}
+.cxline b{font-size:18px}
+.cxline.ok b{color:#1d6b3d}.cxline.mal b{color:var(--terra)}
+.cxemp{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.cxemp label{display:flex;align-items:center;gap:6px;background:#F2EEE6;border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer}
+.cxemp input{width:auto}
+.perdf{display:grid;grid-template-columns:2fr 70px 1.4fr;gap:8px}
+.perdf #peNota{grid-column:1/3}
+.perrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--linea);font-size:14px}
+.perrow small{display:block;opacity:.6;font-size:12px}
+.sheetwide{width:min(1100px,100%)}
+.sh2{display:flex;justify-content:space-between;align-items:center}
+.lohead{display:grid;grid-template-columns:auto 1fr;gap:8px;margin:10px 0}
+.logrid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+.lochips{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.lochips button{flex:0 0 auto;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid #CFC3AB;font-size:13px;font-weight:600}
+.lochips button.on{background:var(--verde);color:#fff;border-color:var(--verde)}
+.loprods{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:2px}
+.loprod{position:relative;text-align:left;background:#fff;border:1.5px solid #E3D8C3;border-radius:10px;padding:10px;min-height:68px;font-size:14px;font-weight:600;line-height:1.25}
+.loprod small{display:block;font-weight:500;color:var(--verde);margin-top:4px}
+.loprod.off{opacity:.55}
+.loprod .q{position:absolute;top:-7px;right:-7px;background:var(--terra);color:#fff;border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px}
+.loprod:active{transform:scale(.97)}
+.loticket{background:#fff;border-radius:12px;padding:12px;border:1.5px solid var(--oro)}
+.loticket h4{margin-bottom:6px}
+.loit{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--linea);font-size:14px}
+.loit .qc{display:flex;gap:4px;align-items:center}
+.loit .qc button{width:28px;height:28px;border-radius:50%;background:var(--verde);color:#fff;font-weight:700}
+.lotot{display:flex;justify-content:space-between;font-weight:700;font-size:18px;margin:10px 0}
+.lotot small{display:block;font-weight:400;font-size:12px;opacity:.6;text-align:right}
+.loest{display:grid;gap:6px;margin-top:8px;font-size:14px}
+.loest input{width:auto;margin-right:6px}
+.orig{font-size:11px;background:#EFE7FF;color:#5b3fa0;border-radius:99px;padding:1px 7px;margin-left:6px;font-weight:700;vertical-align:middle}
+@media(max-width:760px){.logrid{grid-template-columns:1fr}.loprods{max-height:38vh;grid-template-columns:repeat(2,1fr)}.lohead{grid-template-columns:1fr}.perdf{grid-template-columns:1fr 70px}.perdf #peMot,.perdf #peNota{grid-column:1/-1}}
 body:not(.rol-admin) .admin-only{display:none!important}
 .badge{font-size:12px;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:99px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
@@ -245,6 +279,7 @@ body:not(.rol-admin) .admin-only{display:none!important}
     <h1>Las Tres Lucías</h1>
     <nav class="tabs">
       <button data-v="vPedidos" class="on">📋 Pedidos</button>
+      <button data-v="vCaja">🧾 Caja</button>
       <button data-v="vMenu">🍽️ Menú</button>
       <button data-v="vAjustes">⚙️ Ajustes</button>
       <button data-v="vQR">🔳 QR de mesas</button>
@@ -265,6 +300,7 @@ body:not(.rol-admin) .admin-only{display:none!important}
         <div class="stat">Pedidos hoy<b id="stN">0</b></div>
         <div class="stat">Total hoy (sin cancelados)<b id="stT">0 CUP</b></div>
         <div class="stat" id="stLive">⏳ Conectando…</div>
+        <button class="btn big-btn" type="button" data-local style="margin-left:auto">➕ Pedido en el local</button>
       </div>
       <div class="mesas" id="mesas"></div>
       <div class="calls" id="callBox" hidden>
@@ -282,6 +318,84 @@ body:not(.rol-admin) .admin-only{display:none!important}
         <div class="col"><h2>✅ Listos <span id="cL">0</span></h2><div id="colL"></div></div>
       </div>
     </section>
+
+    <!-- CAJA (todos) -->
+    <section class="view" id="vCaja">
+      <div class="bar">
+        <label>Día <input type="date" id="cxFecha" style="width:auto"></label>
+        <button class="btn sec" type="button" id="cxHoy">Hoy</button>
+        <button class="btn big-btn" type="button" data-local>➕ Pedido en el local</button>
+        <button class="btn sec" type="button" id="cxXlsx" style="margin-left:auto">📥 Exportar el día (Excel)</button>
+      </div>
+      <div class="bar" id="cxStats"></div>
+      <div class="grid2">
+        <div>
+          <form class="form" id="fCierre" style="max-width:none">
+            <h3>💰 Cierre de caja</h3>
+            <p class="hint" id="cxEstado"></p>
+            <div class="cxline"><span>Esperado según los pedidos</span><b id="cxEsp">—</b></div>
+            <label>Efectivo contado en pesos (CUP)</label><input id="cxCup" type="number" min="0" step="1" inputmode="numeric" value="0">
+            <label>Efectivo contado en dólares (USD)</label><input id="cxUsd" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+            <div class="cxline"><span>Total contado</span><b id="cxTot">—</b></div>
+            <div class="cxline" id="cxDifRow"><span>Diferencia</span><b id="cxDif">—</b></div>
+            <div id="cxJustWrap" hidden>
+              <label>⚠️ Justificación obligatoria: el monto no coincide</label>
+              <textarea id="cxJust" rows="3" maxlength="600" placeholder="Ej: se dio cambio de más, un cliente pagó luego, error al cobrar…"></textarea>
+            </div>
+            <label>¿Quiénes trabajaron este día? <span class="hint">(opcional · empleados registrados por el administrador)</span></label>
+            <div id="cxEmp" class="cxemp"></div>
+            <button class="btn" style="margin-top:14px">Guardar cierre de caja</button>
+          </form>
+        </div>
+        <div>
+          <div class="form" style="max-width:none">
+            <h3>💸 Pérdidas</h3>
+            <p class="hint">Productos que se perdieron sin cobrarse: vencidos, rotos, invitaciones, consumo del personal…</p>
+            <form id="fPerd" class="perdf">
+              <select id="peItem" required></select>
+              <input id="peCant" type="number" min="1" max="999" value="1" required title="Cantidad">
+              <select id="peMot" required><option>Vencido</option><option>Roto o derramado</option><option>Error de cocina</option><option>Invitación</option><option>Consumo del personal</option><option>Robo o faltante</option><option>Otro</option></select>
+              <input id="peNota" maxlength="200" placeholder="Nota (opcional)">
+              <button class="btn">Registrar</button>
+            </form>
+            <div id="peList" style="margin-top:10px"></div>
+          </div>
+          <div class="form" style="max-width:none;margin-top:16px">
+            <h3>📋 Pedidos del día</h3>
+            <div class="tscroll"><table><thead><tr><th>#</th><th>Hora</th><th>Origen</th><th>Mesa / cliente</th><th>Total</th><th>Estado</th></tr></thead><tbody id="cxPed"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hoja: pedido cargado en el local -->
+    <div class="ovl" id="ovLocal">
+      <form class="sheet2 sheetwide" id="fLocal">
+        <div class="sh2"><h3>➕ Pedido en el local</h3><button type="button" class="btn sm sec" id="loCerrar">✕</button></div>
+        <div class="lohead">
+          <select id="loDest" style="width:auto"></select>
+          <input id="loCli" maxlength="60" placeholder="Nombre del cliente (opcional)">
+        </div>
+        <div class="logrid">
+          <div>
+            <input id="loBus" type="search" placeholder="🔍 Buscar plato…">
+            <div class="lochips" id="loCats"></div>
+            <div class="loprods" id="loProds"></div>
+          </div>
+          <div class="loticket">
+            <h4>Pedido</h4>
+            <div id="loItems"></div>
+            <div class="lotot" id="loTot"></div>
+            <textarea id="loNota" rows="2" maxlength="300" placeholder="Nota (ej: sin cebolla)"></textarea>
+            <div class="loest">
+              <label><input type="radio" name="loEst" value="nuevo" checked> 🍳 Enviar a cocina</label>
+              <label><input type="radio" name="loEst" value="entregado"> ✅ Ya entregado y cobrado</label>
+            </div>
+            <button class="btn" id="loSave" style="width:100%;padding:13px;margin-top:10px">Guardar pedido</button>
+          </div>
+        </div>
+      </form>
+    </div>
 
     <!-- MENÚ -->
     <section class="view" id="vMenu">
@@ -462,6 +576,17 @@ body:not(.rol-admin) .admin-only{display:none!important}
             </div>
           </div>
         </div>
+        <div class="form" style="grid-column:1/-1;order:2">
+          <h3>👷 Empleados <span class="hint">(opcional)</span></h3>
+          <p class="hint">Registro del resto del personal, sin cuenta en el panel. Si los registras, el encargado marca en el cierre de caja quiénes trabajaron y aparecen en el informe del día. Solo se guarda nombre y cargo.</p>
+          <form id="fEmpl" class="enlnew" style="grid-template-columns:1fr 1fr auto">
+            <input id="emNom" maxlength="60" required placeholder="Nombre y apellido">
+            <input id="emCargo" maxlength="40" placeholder="Cargo (ej: Cocina, Mesero)" list="cargos">
+            <datalist id="cargos"><option value="Cocina"><option value="Mesero"><option value="Barra"><option value="Caja"><option value="Limpieza"><option value="Ayudante"></datalist>
+            <button class="btn">Añadir</button>
+          </form>
+          <div id="emList" style="margin-top:10px"></div>
+        </div>
         <div class="form" style="grid-column:1/-1;order:3">
           <h3>🚫 Celulares bloqueados</h3>
           <p class="hint">Se bloquean desde un pedido con el botón 🚫. Sus pedidos se rechazan solos.</p>
@@ -545,6 +670,7 @@ const SUPABASE_KEY = 'sb_publishable_hJK0z1sQ8O4wxENrD7v66w_S25zbBAN';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sinTildes = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const fCUP = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ') + ' CUP';
 const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2500); };
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
@@ -611,6 +737,7 @@ async function start(){
   $('#meInfo').textContent = `${P.nombre} · ${rol === 'admin' ? 'Administrador' : 'Gestor'}`;
   $('#login').style.display = 'none'; $('#app').style.display = 'block';
   if (rol === 'admin'){ initVentas(); loadStaff(); loadBloq(); loadEnlaces(); }
+  loadEmpleados(); initCaja();
   await Promise.all([loadSettings(), loadOrders(), loadMenu()]);
   subscribe();
   initQR();
@@ -736,7 +863,7 @@ function orderHTML(o, fresh){
   if (o.estado === 'por_confirmar') return orderPC(o, fresh, usd);
   const [nx, lbl] = NEXT[o.estado];
   return `<div class="order ${o.estado} ${fresh ? 'fresh' : ''}" data-id="${o.id}">
-    <div class="oh"><span class="n">#${o.numero}</span><span class="where">${o.mesa ? 'Mesa ' + esc(o.mesa) : '🥡 ' + esc(o.cliente || 'Para llevar')}</span>
+    <div class="oh"><span class="n">#${o.numero}${o.origen === 'local' ? '<span class="orig" title="Cargado en el local">🏪 Local</span>' : ''}</span><span class="where">${o.mesa ? 'Mesa ' + esc(o.mesa) : (o.origen === 'local' ? '🏪 ' : '🥡 ') + esc(o.cliente || 'Para llevar')}</span>
       <span class="t" title="${hhmm(o.created_at)}">${hhmm(o.created_at)} · ${mins(o.created_at)}</span></div>
     <ul>${(o.order_items || []).map(i => `<li><b>${i.cantidad}×</b> ${esc(i.nombre)}</li>`).join('')}</ul>
     ${o.nota ? `<div class="note">📝 ${esc(o.nota)}</div>` : ''}
@@ -901,8 +1028,8 @@ async function loadMenu(){
 const catName = id => (P.cats.find(c => c.id === id) || {}).nombre || '';
 function renderMenu(){
   $('#mTasa').value = tasa();
-  const q = ($('#mBuscar').value || '').trim().toLowerCase();
-  const match = i => !q || (i.nombre + ' ' + catName(i.categoria_id) + ' ' + (i.descripcion||'')).toLowerCase().includes(q);
+  const q = sinTildes(($('#mBuscar').value || '').trim());
+  const match = i => !q || sinTildes(i.nombre + ' ' + catName(i.categoria_id) + ' ' + (i.descripcion||'')).includes(q);
   const html = (P.cats || []).map(c => {
     const list = P.menu.filter(i => i.categoria_id === c.id && match(i));
     if (q && !list.length) return '';
@@ -1071,6 +1198,203 @@ $('#secList').addEventListener('click', async e => {
   }
 });
 
+// ---------- Día en hora de Cuba ----------
+const diaCuba = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Havana', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+const sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const fDia = iso => new Date(iso + 'T12:00:00').toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+// ---------- Pedido cargado en el local ----------
+const LO = { cart: {}, cat: 0 };
+const precioEf = i => (i.destacado && i.precio_oferta_cup != null) ? Number(i.precio_oferta_cup) : Number(i.precio_cup);
+function abrirLocal(){
+  if (!P.menu.length) return toast('Cargando el menú… intenta de nuevo');
+  LO.cart = {}; LO.cat = 0;
+  const n = Number(P.settings?.num_mesas || 8);
+  $('#loDest').innerHTML = '<option value="">🏪 Mostrador / para llevar</option>' + Array.from({ length: n }, (_, i) => `<option value="${i + 1}">🪑 Mesa ${i + 1}</option>`).join('');
+  $('#loCli').value = ''; $('#loNota').value = ''; $('#loBus').value = '';
+  document.querySelector('input[name="loEst"][value="nuevo"]').checked = true;
+  pintarLocal(); $('#ovLocal').classList.add('open'); setTimeout(() => $('#loBus').focus(), 60);
+}
+function pintarLocal(){
+  $('#loCats').innerHTML = `<button type="button" data-locat="0" class="${LO.cat === 0 ? 'on' : ''}">Todo</button>` +
+    P.cats.filter(c => P.menu.some(i => i.categoria_id === c.id)).map(c => `<button type="button" data-locat="${c.id}" class="${LO.cat === c.id ? 'on' : ''}">${esc(c.nombre)}</button>`).join('');
+  const q = sinTildes($('#loBus').value.trim());
+  const lista = P.menu.filter(i => (!LO.cat || i.categoria_id === LO.cat) && (!q || sinTildes(i.nombre + ' ' + (i.descripcion || '')).includes(q)));
+  $('#loProds').innerHTML = lista.length ? lista.map(i => `<button type="button" class="loprod ${i.disponible ? '' : 'off'}" data-loadd="${i.id}" title="${i.disponible ? '' : 'Oculto en la carta'}">
+    ${esc(i.nombre)}<small>${fCUP(precioEf(i))}</small>${LO.cart[i.id] ? `<span class="q">${LO.cart[i.id]}</span>` : ''}</button>`).join('') : '<p class="empty">Sin resultados</p>';
+  const ids = Object.keys(LO.cart);
+  let t = 0;
+  $('#loItems').innerHTML = ids.length ? ids.map(id => { const i = P.menu.find(x => String(x.id) === id), q2 = LO.cart[id]; t += q2 * precioEf(i);
+    return `<div class="loit" data-loid="${id}"><span>${esc(i.nombre)}</span><span>${fCUP(q2 * precioEf(i))}</span>
+      <span class="qc"><button type="button" data-loq="-1">−</button><b>${q2}</b><button type="button" data-loq="1">+</button></span></div>`; }).join('')
+    : '<p class="hint" style="padding:8px 0">Toca los platos para agregarlos.</p>';
+  $('#loTot').innerHTML = `<span>Total</span><span>${fCUP(t)}<small>≈ $${usd2(t)} USD</small></span>`;
+  $('#loSave').disabled = !ids.length;
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-local]')) abrirLocal(); });
+$('#loCerrar').onclick = () => $('#ovLocal').classList.remove('open');
+$('#ovLocal').addEventListener('click', e => {
+  if (e.target.id === 'ovLocal') return $('#ovLocal').classList.remove('open');
+  const c = e.target.closest('[data-locat]'); if (c){ LO.cat = Number(c.dataset.locat); pintarLocal(); return; }
+  const a = e.target.closest('[data-loadd]'); if (a){ const id = a.dataset.loadd; LO.cart[id] = Math.min(99, (LO.cart[id] || 0) + 1); pintarLocal(); return; }
+  const qb = e.target.closest('[data-loq]'); if (qb){ const id = qb.closest('[data-loid]').dataset.loid; LO.cart[id] = (LO.cart[id] || 0) + Number(qb.dataset.loq); if (LO.cart[id] <= 0) delete LO.cart[id]; else LO.cart[id] = Math.min(99, LO.cart[id]); pintarLocal(); }
+});
+$('#loBus').addEventListener('input', pintarLocal);
+$('#fLocal').onsubmit = async e => {
+  e.preventDefault();
+  const items = Object.entries(LO.cart).map(([id, cantidad]) => ({ id: Number(id), cantidad }));
+  if (!items.length) return;
+  const estado = document.querySelector('input[name="loEst"]:checked').value;
+  $('#loSave').disabled = true; $('#loSave').textContent = 'Guardando…';
+  const { data, error } = await db.rpc('crear_pedido_local', { p_mesa: $('#loDest').value || null, p_cliente: $('#loCli').value || null, p_nota: $('#loNota').value || null, p_items: items, p_estado: estado });
+  $('#loSave').textContent = 'Guardar pedido'; $('#loSave').disabled = false;
+  if (error) return toast('Error: ' + error.message);
+  const o = Array.isArray(data) ? data[0] : data;
+  $('#ovLocal').classList.remove('open');
+  toast(`Pedido #${o.numero} guardado ${estado === 'nuevo' ? '· enviado a cocina 🍳' : '· entregado ✅'}`);
+  loadOrders(); if ($('#vCaja').classList.contains('on')) loadCaja();
+};
+
+// ---------- Caja: resumen, pérdidas, cierre ----------
+P.emp = [];
+async function loadEmpleados(){
+  const { data, error } = await db.from('empleados').select('*').order('activo', { ascending: false }).order('nombre');
+  if (error) return; P.emp = data; renderEmpleados(); if (P.cx) pintarEmpCierre();
+}
+function initCaja(){
+  const hoy = diaCuba();
+  $('#cxFecha').max = hoy; if (P.rol !== 'admin') $('#cxFecha').min = sumarDias(hoy, -1);
+  $('#cxFecha').value = hoy;
+}
+document.querySelector('[data-v="vCaja"]').addEventListener('click', () => loadCaja());
+$('#cxHoy').onclick = () => { $('#cxFecha').value = diaCuba(); loadCaja(); };
+$('#cxFecha').addEventListener('change', loadCaja);
+async function loadCaja(){
+  const f = $('#cxFecha').value || diaCuba();
+  const [res, ped, per, cie] = await Promise.all([
+    db.rpc('resumen_dia', { p_fecha: f }),
+    db.from('orders').select('*, order_items(*)').gte('created_at', sumarDias(f, -1) + 'T00:00:00Z').lt('created_at', sumarDias(f, 2) + 'T00:00:00Z').order('created_at'),
+    db.from('perdidas').select('*').eq('fecha', f).order('created_at'),
+    db.from('cierres').select('*').eq('fecha', f).maybeSingle()
+  ]);
+  const err = [res, ped, per, cie].find(r => r.error); if (err) return toast('Error: ' + err.error.message);
+  const r = (Array.isArray(res.data) ? res.data[0] : res.data) || {};
+  P.cx = { fecha: f, res: r, ped: ped.data.filter(o => diaCuba(new Date(o.created_at)) === f), per: per.data, cie: cie.data };
+  pintarCaja();
+}
+function pintarCaja(){
+  const { res: r, ped, per, cie, fecha } = P.cx;
+  const esp = Number(r.esperado_cup || 0);
+  $('#cxStats').innerHTML = `
+    <div class="stat">Pedidos<b>${r.pedidos || 0}</b><small class="hint">🌐 web ${r.pedidos_web || 0} · 🏪 local ${r.pedidos_local || 0}</small></div>
+    <div class="stat">Esperado en caja<b>${fCUP(esp)}</b><small class="hint">≈ $${Number(r.esperado_usd || 0).toFixed(2)} USD</small></div>
+    <div class="stat">Pérdidas<b>${fCUP(r.perdidas_cup || 0)}</b><small class="hint">a precio de carta</small></div>
+    ${Number(r.pendientes) ? `<div class="stat" style="background:#FFF3C4">⚠️ Pendientes<b>${r.pendientes}</b><small class="hint">sin entregar</small></div>` : ''}`;
+  $('#cxEsp').textContent = fCUP(esp);
+  $('#cxEstado').innerHTML = (cie ? `✔ Cerrada por <b>${esc(cie.encargado)}</b> el ${new Date(cie.updated_at).toLocaleString('es', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}. Puedes corregirla y guardar otra vez.` : 'Sin cerrar todavía.') + ` · ${fDia(fecha)}`;
+  $('#cxCup').value = cie ? Number(cie.contado_cup) : 0; $('#cxUsd').value = cie ? Number(cie.contado_usd) : 0; $('#cxJust').value = cie?.justificacion || '';
+  pintarEmpCierre(); calcCierre();
+  // pérdidas
+  const prods = P.cats.map(c => { const it = P.menu.filter(i => i.categoria_id === c.id); return it.length ? `<optgroup label="${esc(c.nombre)}">${it.map(i => `<option value="${i.id}">${esc(i.nombre)} · ${fCUP(i.precio_cup)}</option>`).join('')}</optgroup>` : ''; }).join('');
+  if ($('#peItem').dataset.n !== String(P.menu.length)){ $('#peItem').innerHTML = '<option value="">Producto…</option>' + prods; $('#peItem').dataset.n = P.menu.length; }
+  $('#peList').innerHTML = per.length ? per.map(p => `<div class="perrow" data-pid="${p.id}"><span>${p.cantidad}× ${esc(p.nombre)} · <b>${esc(p.motivo)}</b><small>${p.nota ? esc(p.nota) + ' · ' : ''}por ${esc(p.registrado_por || '—')}</small></span>
+    <span>${fCUP(p.cantidad * p.precio_cup)}</span><button type="button" class="btn sm sec" data-pdel>🗑</button></div>`).join('') : '<p class="hint">Sin pérdidas registradas este día.</p>';
+  const EST2 = { por_confirmar:'Por confirmar', nuevo:'Nuevo', preparando:'Preparando', listo:'Listo', entregado:'Entregado', cancelado:'Cancelado', rechazado:'Rechazado' };
+  $('#cxPed').innerHTML = ped.length ? ped.slice().reverse().map(o => `<tr><td><b>#${o.numero}</b></td><td>${hhmm(o.created_at)}</td><td>${o.origen === 'local' ? '🏪 Local' : '🌐 Web'}</td>
+    <td>${o.mesa ? 'Mesa ' + esc(o.mesa) : esc(o.cliente || '—')}</td><td>${fCUP(o.total_cup)}</td><td><span class="est">${EST2[o.estado] || o.estado}</span></td></tr>`).join('') : '<tr><td colspan="6" class="empty">Sin pedidos este día</td></tr>';
+}
+function pintarEmpCierre(){
+  const marcados = new Set(P.cx?.cie?.empleados || []);
+  const act = P.emp.filter(x => x.activo || marcados.has(x.nombre));
+  $('#cxEmp').innerHTML = act.length ? act.map(x => `<label><input type="checkbox" value="${esc(x.nombre)}" ${marcados.has(x.nombre) ? 'checked' : ''}> ${esc(x.nombre)}${x.cargo ? ` <span class="hint">· ${esc(x.cargo)}</span>` : ''}</label>`).join('')
+    : '<p class="hint">No hay empleados registrados (el administrador puede agregarlos en 👥 Personal).</p>';
+}
+function calcCierre(){
+  if (!P.cx) return;
+  const esp = Number(P.cx.res.esperado_cup || 0), tot = Math.round((Number($('#cxCup').value || 0) + Number($('#cxUsd').value || 0) * tasa()) * 100) / 100, dif = Math.round((tot - esp) * 100) / 100;
+  $('#cxTot').textContent = fCUP(tot) + (Number($('#cxUsd').value) ? ` (USD a ${tasa()})` : '');
+  $('#cxDif').textContent = dif === 0 ? '✔ Coincide' : (dif > 0 ? '+' : '−') + fCUP(Math.abs(dif)) + (dif > 0 ? ' (sobra)' : ' (falta)');
+  $('#cxDifRow').className = 'cxline ' + (dif === 0 ? 'ok' : 'mal');
+  $('#cxJustWrap').hidden = dif === 0; $('#cxJust').required = dif !== 0;
+}
+['cxCup', 'cxUsd'].forEach(id => $('#' + id).addEventListener('input', calcCierre));
+$('#fCierre').onsubmit = async e => {
+  e.preventDefault();
+  const emps = [...document.querySelectorAll('#cxEmp input:checked')].map(i => i.value);
+  const { data, error } = await db.rpc('guardar_cierre', { p_fecha: P.cx.fecha, p_contado_cup: Number($('#cxCup').value || 0), p_contado_usd: Number($('#cxUsd').value || 0), p_justificacion: $('#cxJust').value, p_empleados: emps });
+  if (error) return toast(error.message);
+  const r = Array.isArray(data) ? data[0] : data;
+  toast(Number(r.diferencia_cup) === 0 ? 'Caja cerrada: coincide ✔' : `Caja cerrada con diferencia de ${fCUP(r.diferencia_cup)} (justificada)`); loadCaja();
+};
+$('#fPerd').onsubmit = async e => {
+  e.preventDefault();
+  if (!$('#peItem').value) return toast('Elige el producto');
+  const { error } = await db.rpc('registrar_perdida', { p_item: Number($('#peItem').value), p_cantidad: Number($('#peCant').value), p_motivo: $('#peMot').value, p_nota: $('#peNota').value, p_fecha: P.cx.fecha });
+  if (error) return toast('Error: ' + error.message);
+  $('#peCant').value = 1; $('#peNota').value = ''; toast('Pérdida registrada'); loadCaja();
+};
+$('#peList').addEventListener('click', async e => {
+  if (!e.target.closest('[data-pdel]')) return;
+  const ok = await confirmar({ titulo: '¿Quitar esta pérdida?', texto: 'Se borra del registro del día.', boton: 'Sí, quitar' }); if (!ok) return;
+  const { error } = await db.from('perdidas').delete().eq('id', Number(e.target.closest('[data-pid]').dataset.pid));
+  if (error) return toast('Error'); toast('Pérdida quitada'); loadCaja();
+});
+// Exportar el día (Excel) con el encargado
+$('#cxXlsx').onclick = async () => {
+  if (!P.cx) await loadCaja();
+  const b = $('#cxXlsx'); b.disabled = true; b.textContent = 'Preparando…';
+  try {
+    await cargarScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    const { res: r, ped, per, cie, fecha } = P.cx;
+    const EST2 = { por_confirmar:'Por confirmar', nuevo:'Nuevo', preparando:'Preparando', listo:'Listo', entregado:'Entregado', cancelado:'Cancelado', rechazado:'Rechazado' };
+    const validos = ped.filter(o => ['nuevo','preparando','listo','entregado'].includes(o.estado));
+    const resumen = [
+      ['Las Tres Lucías — Informe del día', ''], ['Día', fDia(fecha)],
+      ['Encargado (cierre de caja)', cie ? cie.encargado : 'Sin cierre de caja'], ['Exportado por', P.nombre], ['Exportado el', new Date().toLocaleString('es')],
+      ['', ''], ['Pedidos', Number(r.pedidos || 0)], ['  Desde la web', Number(r.pedidos_web || 0)], ['  En el local', Number(r.pedidos_local || 0)], ['Pendientes sin entregar', Number(r.pendientes || 0)],
+      ['Esperado en caja (CUP)', Number(r.esperado_cup || 0)], ['Esperado (≈ USD)', Number(r.esperado_usd || 0)],
+      ['', ''], ['Efectivo contado CUP', cie ? Number(cie.contado_cup) : ''], ['Efectivo contado USD', cie ? Number(cie.contado_usd) : ''], ['Tasa usada', cie ? Number(cie.tasa) : tasa()],
+      ['Diferencia (CUP)', cie ? Number(cie.diferencia_cup) : ''], ['Justificación', cie?.justificacion || ''],
+      ['', ''], ['Pérdidas (CUP, a precio de carta)', Number(r.perdidas_cup || 0)],
+      ['Trabajaron este día', cie ? ((cie.empleados || []).join(', ') || '—') : '—'],
+      ['', ''], ['Web creada por', 'LunaDoggyBru Studios']
+    ];
+    const vend = {}; validos.forEach(o => (o.order_items || []).forEach(i => { (vend[i.nombre] ||= { c: 0, t: 0 }); vend[i.nombre].c += i.cantidad; vend[i.nombre].t += i.cantidad * i.precio_cup; }));
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(resumen); ws['!cols'] = [{ wch: 34 }, { wch: 60 }]; XLSX.utils.book_append_sheet(wb, ws, 'Resumen');
+    const add = (n, filas) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas.length ? filas : [{ '(sin datos)': '' }]), n);
+    add('Pedidos', ped.map(o => ({ 'Nº': o.numero, 'Hora': hhmm(o.created_at), 'Origen': o.origen === 'local' ? 'Local' : 'Web', 'Cargado por': o.creado_por || '', 'Mesa': o.mesa || '', 'Cliente': o.cliente || '', 'Estado': EST2[o.estado] || o.estado, 'Total CUP': Number(o.total_cup), 'Total USD': +(o.total_cup / o.tasa).toFixed(2), 'Nota': o.nota || '' })));
+    add('Detalle', ped.flatMap(o => (o.order_items || []).map(i => ({ 'Pedido Nº': o.numero, 'Producto': i.nombre, 'Cantidad': i.cantidad, 'Precio CUP': Number(i.precio_cup), 'Subtotal CUP': i.cantidad * i.precio_cup, 'Estado': EST2[o.estado] || o.estado }))));
+    add('Vendido', Object.entries(vend).sort((a, b) => b[1].c - a[1].c).map(([n, v]) => ({ 'Producto': n, 'Cantidad': v.c, 'Total CUP': v.t })));
+    add('Pérdidas', per.map(p => ({ 'Producto': p.nombre, 'Cantidad': p.cantidad, 'Motivo': p.motivo, 'Valor CUP': p.cantidad * p.precio_cup, 'Nota': p.nota || '', 'Registrado por': p.registrado_por || '', 'Hora': hhmm(p.created_at) })));
+    XLSX.writeFile(wb, `Las-Tres-Lucias_dia_${fecha}.xlsx`); toast('Informe del día descargado ✔');
+  } catch (err) { toast('No se pudo crear el Excel: ' + (err.message || err)); }
+  b.disabled = false; b.textContent = '📥 Exportar el día (Excel)';
+};
+
+// ---------- Empleados (admin) ----------
+function renderEmpleados(){
+  if (!$('#emList')) return;
+  $('#emList').innerHTML = P.emp.length ? P.emp.map(x => `<div class="perrow" data-emid="${x.id}"><span>${esc(x.nombre)}<small>${esc(x.cargo || 'Sin cargo')}</small></span>
+    <label class="toggle" title="Activo (aparece en el cierre de caja)"><div class="sw ${x.activo ? 'on' : ''}" data-emact></div></label>
+    <button type="button" class="btn sm sec" data-emdel>🗑</button></div>`).join('') : '<p class="hint">Todavía no hay empleados registrados.</p>';
+}
+$('#fEmpl').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await db.from('empleados').insert({ nombre: $('#emNom').value.trim(), cargo: $('#emCargo').value.trim() || null });
+  if (error) return toast('Error: ' + error.message);
+  e.target.reset(); toast('Empleado añadido ✔'); loadEmpleados();
+};
+$('#emList').addEventListener('click', async e => {
+  const row = e.target.closest('[data-emid]'); if (!row) return;
+  const id = Number(row.dataset.emid), x = P.emp.find(y => y.id === id);
+  if (e.target.closest('[data-emact]')){ const { error } = await db.from('empleados').update({ activo: !x.activo }).eq('id', id); if (error) return toast('Error'); toast(x.activo ? 'Marcado como inactivo' : 'Marcado como activo'); loadEmpleados(); return; }
+  if (e.target.closest('[data-emdel]')){
+    const ok = await confirmar({ titulo: `¿Quitar a ${x.nombre}?`, texto: 'Sale de la lista. Los cierres de caja anteriores conservan su nombre. Si solo dejó de venir un tiempo, mejor márcalo como inactivo.', boton: 'Sí, quitar' });
+    if (!ok) return; const { error } = await db.from('empleados').delete().eq('id', id); if (error) return toast('Error'); toast('Empleado quitado'); loadEmpleados();
+  }
+});
+
 // ---------- Redes y enlaces (admin) ----------
 P.enl = [];
 async function loadEnlaces(){
@@ -1185,7 +1509,7 @@ async function loadRegistros(){
   P.reg = data; $('#regN').textContent = `(${data.length}${data.length === 500 ? '+, se muestran los últimos 500' : ''})`;
   $('#tbReg').innerHTML = data.length ? data.map(o => `<tr data-oid="${o.id}">
     <td><b>#${o.numero}</b></td><td>${new Date(o.created_at).toLocaleString('es', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}</td>
-    <td>${o.mesa ? 'Mesa ' + esc(o.mesa) : '🥡 ' + esc(o.cliente || '—')}</td>
+    <td>${o.origen === 'local' ? '🏪 ' : '🌐 '}${o.mesa ? 'Mesa ' + esc(o.mesa) : esc(o.cliente || '—')}</td>
     <td style="font-size:13px">${(o.order_items || []).map(i => `${i.cantidad}× ${esc(i.nombre)}`).join(', ')}</td>
     <td>${fCUP(o.total_cup)}</td><td><span class="est">${EST[o.estado] || o.estado}</span></td>
     <td><button class="btn sm sec" data-delo title="Borrar este pedido">🗑</button></td></tr>`).join('') : '<tr><td colspan="7" class="empty">No hay pedidos en esas fechas</td></tr>';
