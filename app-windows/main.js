@@ -4,6 +4,9 @@ const { app, BrowserWindow, shell, Menu } = require('electron');
 const PANEL = 'https://eddy970728.github.io/las-tres-lucias/panel.html';
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // sonido de pedidos sin tocar nada
+// Identificación del navegador solo con caracteres ASCII: la tilde de "Lucías" hacía fallar las peticiones (error 500)
+const UA = app.userAgentFallback.replace(/[^\x20-\x7E]/g, '').replace(/PanelLasTresLuc\S*/g, 'PanelLasTresLucias/' + app.getVersion()) + ' LasTresLuciasPanel';
+app.userAgentFallback = UA;
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let win;
@@ -14,7 +17,7 @@ function crear(){
     webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false }
   });
   Menu.setApplicationMenu(null);
-  win.webContents.setUserAgent(win.webContents.getUserAgent() + ' LasTresLuciasPanel');
+  win.webContents.setUserAgent(UA);
   win.loadURL(PANEL);
   // WhatsApp, mapas y otros enlaces se abren en el navegador normal
   win.webContents.setWindowOpenHandler(({ url }) => {
