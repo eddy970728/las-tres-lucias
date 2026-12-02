@@ -1,7 +1,7 @@
 // Service worker de Las Tres Lucías (LunaDoggyBru Studios)
 // Páginas: primero internet, si falla usa la copia guardada. Tipografías, íconos y librerías: copia guardada.
 // Nunca guarda datos de Supabase (pedidos, menú): siempre se piden en vivo.
-const V = 'tl-v3';
+const V = 'tl-v4';
 const BASE = ['./', 'index.html', 'panel.html', 'privacidad.html', 'fonts/fonts.css', 'icons/carta-192.png', 'icons/panel-192.png', 'img/fachada.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

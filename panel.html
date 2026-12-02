@@ -326,6 +326,40 @@ td{border-top-color:var(--linea)}
 .qr .m{color:var(--carmin)}
 #toast{background:var(--hierro);border-bottom:3px solid var(--carmin)}
 @media(max-width:760px){header{padding:8px 10px 14px}header h1{font-size:17px}header .logo{width:28px;height:28px}}
+
+/* Menú del día, reservas y copia de seguridad */
+.tgl{display:inline-flex;align-items:center;gap:8px;background:none;border:0;cursor:pointer;font:inherit;font-weight:600;color:var(--hierro);padding:4px}
+.mdbox{background:#FFFDF6;border:1px solid var(--linea);border-top:6px solid var(--franja);border-radius:6px 6px 12px 12px;padding:12px 16px 14px;margin:0 0 18px}
+.mdhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mdhead h3{font-family:'Zilla Slab',Georgia,serif;color:var(--franja);margin:0;font-size:20px}
+.mdbox.off #mdOn{display:none}
+#mdList{margin-top:10px}
+#mdList .prod{border-left:4px solid var(--franja)}
+.incl-m{font-size:12.5px;color:#6A5747;margin-top:2px}
+.mdopt{border-color:var(--franja);background:#F3F5F9}
+.rescfg h3{font-family:'Zilla Slab',Georgia,serif;color:var(--carmin);margin:0}
+.rescfg-grid{display:grid;grid-template-columns:200px 1fr auto;gap:10px;align-items:end;margin-top:10px}
+.rescfg-grid label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}
+.rescfg.off .rescfg-grid{opacity:.55}
+.resgrp h2{font-family:'Zilla Slab',Georgia,serif;font-size:18px;margin:18px 0 8px;color:var(--hierro)}
+.rescard{background:#FFFDF6;border:1px solid var(--linea);border-left:6px solid var(--laton);border-radius:10px;padding:10px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:start}
+.rescard.confirmada{border-left-color:#3E8E5A}.rescard.rechazada,.rescard.cancelada{border-left-color:#B9AC96;opacity:.75}
+.rescard .rh{font-family:'Zilla Slab',Georgia,serif;font-size:18px;font-weight:700}
+.rescard .rh small{font-family:'Work Sans',sans-serif;font-size:12px;font-weight:500;color:#7A6A55;margin-left:6px}
+.rescard .rd{font-size:14px;color:#4C3D31;line-height:1.5}
+.rescard .rd a{color:var(--franja)}
+.rest{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;background:#FFF3C4;color:#7A5A12}
+.rest.confirmada{background:#E6F2E8;color:#245C37}.rest.rechazada,.rest.cancelada{background:#EEE8DC;color:#6A5F4E}
+.racts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.racts input{width:220px;max-width:100%}
+.tcount{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:var(--placa);color:var(--hierro);font-size:11px;font-weight:700;line-height:18px;text-align:center;margin-left:4px}
+.res-ban{background:#FFF3C4;border:1px solid var(--laton);border-radius:10px;padding:9px 14px;margin:0 0 12px;cursor:pointer;font-weight:600}
+.copia-ban{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#E9EEF6;border:1px solid var(--franja);border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.copia-btns{display:flex;gap:8px}
+.copia-box{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:none;margin-top:16px}
+.copia-box h3{margin:0 0 4px}
+.copia-box>div{flex:1 1 380px}
+@media(max-width:760px){.rescfg-grid{grid-template-columns:1fr}.rescard{grid-template-columns:1fr}.racts{justify-content:flex-start}.racts input{width:100%}}
 </style>
 </head>
 <body>
@@ -361,6 +395,7 @@ td{border-top-color:var(--linea)}
     <nav class="tabs">
       <button data-v="vPedidos" class="on">📋 Pedidos</button>
       <button data-v="vCaja">🧾 Caja</button>
+      <button data-v="vRes" id="tabRes">📅 Reservas <span class="tcount" id="resCount" hidden></span></button>
       <button data-v="vMenu">🍽️ Menú</button>
       <button data-v="vAjustes">⚙️ Ajustes</button>
       <button data-v="vQR">🔳 QR de mesas</button>
@@ -383,6 +418,11 @@ td{border-top-color:var(--linea)}
         <div class="stat" id="stLive">⏳ Conectando…</div>
         <button class="btn big-btn" type="button" data-local style="margin-left:auto">➕ Pedido en el local</button>
       </div>
+      <div class="copia-ban admin-only" id="copiaBan" hidden>
+        <span>🛟 <b>Copia de seguridad semanal pendiente.</b> <span id="copiaTxt"></span></span>
+        <span class="copia-btns"><button class="btn" type="button" data-copia>Descargar copia</button><button class="btn sec" type="button" id="copiaLuego">Mañana</button></span>
+      </div>
+      <div class="res-ban" id="resBan" hidden></div>
       <div class="mesas" id="mesas"></div>
       <div class="calls" id="callBox" hidden>
         <h2>🔔 Llamadas de mesas <span id="cCall">0</span></h2>
@@ -398,6 +438,28 @@ td{border-top-color:var(--linea)}
         <div class="col"><h2>🍳 Preparando <span id="cP">0</span></h2><div id="colP"></div></div>
         <div class="col"><h2>✅ Listos <span id="cL">0</span></h2><div id="colL"></div></div>
       </div>
+    </section>
+
+    <!-- RESERVAS (todos) -->
+    <section class="view" id="vRes">
+      <div class="form rescfg">
+        <div class="mdhead">
+          <h3>📅 Reservas de mesa</h3>
+          <button type="button" class="toggle tgl" id="tgRes"><div class="sw" id="swRes"></div><span id="lbRes">Apagadas</span></button>
+        </div>
+        <p class="hint">Con las reservas encendidas, la carta pública muestra el formulario "Reserva tu mesa". Al apagarlas, el formulario desaparece; las reservas ya hechas siguen aquí.</p>
+        <div class="rescfg-grid">
+          <label>Máximo de personas por reserva<input id="resMax" type="number" min="1" max="60" step="1"></label>
+          <label>Aviso para los clientes <span class="hint">(opcional)</span><input id="resAvisoIn" maxlength="200" placeholder="Ej: Guardamos la mesa 15 minutos."></label>
+          <button type="button" class="btn sec" id="resCfgSave">Guardar</button>
+        </div>
+      </div>
+      <div class="bar" style="margin-top:14px">
+        <div class="stat">Por responder<b id="rsP">0</b></div>
+        <div class="stat">Hoy<b id="rsH">0</b></div>
+        <div class="stat">Próximos días<b id="rsF">0</b></div>
+      </div>
+      <div id="resList"></div>
     </section>
 
     <!-- CAJA (todos) -->
@@ -491,6 +553,19 @@ td{border-top-color:var(--linea)}
           <input id="mBuscar" type="search" placeholder="🔍 Buscar producto…">
         </div>
       </div>
+      <div class="mdbox" id="mdBox">
+        <div class="mdhead">
+          <h3>🍱 Menú del día y combos</h3>
+          <button type="button" class="toggle tgl" id="tgMdia"><div class="sw" id="swMdia"></div><span id="lbMdia">Apagado</span></button>
+        </div>
+        <p class="hint">Platos o combos con precio cerrado que salen arriba de la carta, en un recuadro propio. Si lo apagas, desaparecen de la carta (no se borran) y los clientes no pueden pedirlos.</p>
+        <div id="mdOn">
+          <label>Título que ven los clientes</label>
+          <div style="display:flex;gap:8px"><input id="mdTit" maxlength="40" placeholder="Menú del día"><button type="button" class="btn sec" id="mdTitSave">Guardar</button></div>
+          <div id="mdList"></div>
+          <button type="button" class="btn" id="mdAdd" style="margin-top:10px">+ Nuevo plato o combo del día</button>
+        </div>
+      </div>
       <div id="mList"></div>
     </section>
 
@@ -523,6 +598,11 @@ td{border-top-color:var(--linea)}
               <div class="pbox"><span>USD</span><input id="pOUsd" type="number" min="0" step="0.01" inputmode="decimal"></div>
             </div>
           </div>
+        </div>
+        <div class="destbox mdopt">
+          <label class="toggle" style="margin:0"><input type="checkbox" id="pDia" class="cb"> 🍱 Va en el menú del día (sale en su propio recuadro, arriba de la carta)</label>
+          <label>Qué incluye <span class="hint">(opcional, para combos · uno por línea)</span></label>
+          <textarea id="pIncl" rows="3" maxlength="300" placeholder="Arroz congrí&#10;Cerdo asado&#10;Refresco"></textarea>
         </div>
         <div class="sbtns">
           <button type="button" class="btn red" id="pDel">Eliminar</button>
@@ -625,6 +705,12 @@ td{border-top-color:var(--linea)}
         <div class="stat">Pedidos<b id="vN">0</b></div>
         <div class="stat">Total<b id="vT">0 CUP</b></div>
         <div class="stat">En USD (a la tasa de cada día)<b id="vU">$0</b></div>
+      </div>
+      <div class="form copia-box">
+        <div><h3>🛟 Copia de seguridad semanal</h3>
+        <p class="hint">Un Excel con todo lo de la semana (pedidos, caja, pérdidas, reservas) más la carta y los ajustes. Guárdalo en la computadora o en un pendrive: si algún día Supabase fallara, no se pierde nada. El panel te lo recuerda cada 7 días.</p>
+        <p class="hint" id="copiaUlt"></p></div>
+        <button class="btn" type="button" data-copia>Descargar copia ahora</button>
       </div>
       <div class="grid2">
         <table><thead><tr><th>Día</th><th>Pedidos</th><th>Total CUP</th><th>≈ USD</th></tr></thead><tbody id="tbDias"></tbody></table>
@@ -818,7 +904,7 @@ async function start(){
   $('#meInfo').textContent = `${P.nombre} · ${rol === 'admin' ? 'Administrador' : 'Gestor'}`;
   $('#login').style.display = 'none'; $('#app').style.display = 'block';
   if (rol === 'admin'){ initVentas(); loadStaff(); loadBloq(); loadEnlaces(); }
-  loadEmpleados(); initCaja();
+  loadEmpleados(); initCaja(); loadReservas();
   await Promise.all([loadSettings(), loadOrders(), loadMenu()]);
   subscribe();
   initQR();
@@ -863,7 +949,8 @@ async function loadSettings(){
   $('#sNombre').value = data.nombre; $('#sTasa').value = Number(data.tasa);
   pintarSemana(data.horario_semana || {}); $('#sDir').value = data.direccion || ''; $('#sTel').value = data.telefono || ''; $('#sWa').value = data.whatsapp || ''; $('#sMesas').value = data.num_mesas; $('#sAuto').value = String(data.auto_cierre_min);
   paintAbierto();
-  if (P.menu.length) renderMenu();
+  if (P.menu.length) renderMenu(); else renderMdia();
+  pintarResCfg(); revisarCopia();
   $('#eActivo').checked = !!data.empleo_activo; $('#eIntroIn').value = data.empleo_intro || '';
   $('#eDerIn').value = data.empleo_derechos || ''; $('#eComoIn').value = data.empleo_como || '';
   $('#eHorIn').value = data.empleo_horario || ''; $('#eDirIn').value = data.empleo_direccion || ''; $('#eWaIn').value = data.empleo_whatsapp || '';
@@ -1087,11 +1174,15 @@ function subscribe(){
       clearTimeout(reloadT); reloadT = setTimeout(loadOrders, 600); // esperar a que se guarden las líneas del pedido
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'llamadas' }, () => loadLlamadas())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'reservas' }, ev => {
+      if (ev?.eventType === 'INSERT'){ beep(); toast('📅 Nueva solicitud de reserva'); }
+      clearTimeout(P.resT); P.resT = setTimeout(loadReservas, 400);
+    })
     .subscribe(st => { P.live = st; $('#stLive').textContent = st === 'SUBSCRIBED' ? '🟢 En vivo' : '🟠 Reconectando…'; });
   // respaldo por si se corta el tiempo real
   // Respaldo: cada 30 s solo si el tiempo real está caído; si no, cada 5 min
   let tick = 0;
-  setInterval(() => { tick++; if (started && (P.live !== 'SUBSCRIBED' || tick % 10 === 0)) loadOrders(); }, 30000);
+  setInterval(() => { tick++; if (started && (P.live !== 'SUBSCRIBED' || tick % 10 === 0)){ loadOrders(); if (tick % 2 === 0) loadReservas(); } }, 30000);
   setInterval(() => { if (started){ renderOrders(); renderMesas(); } }, 60000);
 }
 
@@ -1112,7 +1203,7 @@ function renderMenu(){
   const q = sinTildes(($('#mBuscar').value || '').trim());
   const match = i => !q || sinTildes(i.nombre + ' ' + catName(i.categoria_id) + ' ' + (i.descripcion||'')).includes(q);
   const html = (P.cats || []).map(c => {
-    const list = P.menu.filter(i => i.categoria_id === c.id && match(i));
+    const list = P.menu.filter(i => i.categoria_id === c.id && !i.del_dia && match(i));
     if (q && !list.length) return '';
     return `<div class="mcat">
       <h3>${esc(c.nombre)} <span>${list.length}</span><button class="btn sm sec addhere" data-addcat="${c.id}">+ Agregar aquí</button></h3>
@@ -1129,7 +1220,41 @@ function renderMenu(){
     </div>`;
   }).join('');
   $('#mList').innerHTML = html || '<p class="empty">No hay productos con esa búsqueda.</p>';
+  renderMdia();
 }
+function prodHTML(i){
+  return `<div class="prod ${i.disponible ? '' : 'off'}" data-id="${i.id}">
+    <div class="pinfo">
+      <div class="pname">${esc(i.nombre)} ${i.destacado ? `<span class="badge-d">⭐ ${esc(i.etiqueta || 'Destacado')}</span>` : ''} ${i.disponible ? '' : '<span class="agot">Oculto</span>'}</div>
+      ${i.descripcion ? `<div class="pdesc">${esc(i.descripcion)}</div>` : ''}
+      ${i.incluye ? `<div class="incl-m">Incluye: ${esc(String(i.incluye).split('\n').map(x => x.trim()).filter(Boolean).join(' · '))}</div>` : ''}
+    </div>
+    <div class="pprice">${i.destacado && i.precio_oferta_cup != null ? `<s>${fCUP(i.precio_cup)}</s>${fCUP(i.precio_oferta_cup)}<small>$${usd2(i.precio_oferta_cup)} USD</small>` : `${fCUP(i.precio_cup)}<small>$${usd2(i.precio_cup)} USD</small>`}</div>
+    <label class="toggle" title="Mostrar u ocultar en la carta"><div class="sw ${i.disponible ? 'on' : ''}" data-tg></div></label>
+    <button class="btn sm sec" data-edit>✏️ Editar</button>
+  </div>`;
+}
+function renderMdia(){
+  const on = !!P.settings?.menu_dia_activo;
+  $('#mdBox').classList.toggle('off', !on); $('#swMdia').classList.toggle('on', on);
+  $('#lbMdia').textContent = on ? 'Encendido: se ve en la carta' : 'Apagado';
+  if (document.activeElement !== $('#mdTit')) $('#mdTit').value = P.settings?.menu_dia_titulo || 'Menú del día';
+  const list = P.menu.filter(i => i.del_dia);
+  $('#mdList').innerHTML = list.length ? list.map(prodHTML).join('') : '<div class="vacia">Todavía no hay platos ni combos del día. Toca "+ Nuevo plato o combo del día".</div>';
+}
+$('#tgMdia').onclick = async () => {
+  const nuevo = !P.settings.menu_dia_activo;
+  const { error } = await db.from('settings').update({ menu_dia_activo: nuevo }).eq('id', 1);
+  if (error) return toast('No se pudo cambiar: ' + error.message);
+  P.settings.menu_dia_activo = nuevo; renderMdia(); toast(nuevo ? 'Menú del día encendido: ya se ve en la carta' : 'Menú del día apagado');
+};
+$('#mdTitSave').onclick = async () => {
+  const t = $('#mdTit').value.trim() || 'Menú del día';
+  const { error } = await db.from('settings').update({ menu_dia_titulo: t }).eq('id', 1);
+  if (error) return toast('Error: ' + error.message);
+  P.settings.menu_dia_titulo = t; toast('Título guardado ✔');
+};
+$('#mdAdd').onclick = () => { openProd(null); $('#pDia').checked = true; };
 $('#mBuscar').addEventListener('input', renderMenu);
 $('#btnTasa').onclick = async () => {
   const v = Number($('#mTasa').value);
@@ -1139,7 +1264,7 @@ $('#btnTasa').onclick = async () => {
   P.settings.tasa = v; $('#sTasa').value = v; renderMenu(); renderOrders(); toast(`Tasa actualizada: 1 USD = ${v} CUP ✔`);
 };
 // Disponible / oculto con un toque
-$('#mList').addEventListener('click', async e => {
+async function prodClick(e){
   const card = e.target.closest('.prod'); if (!card) return;
   const it = P.menu.find(i => String(i.id) === card.dataset.id);
   if (e.target.closest('[data-tg]')){
@@ -1150,7 +1275,8 @@ $('#mList').addEventListener('click', async e => {
     return;
   }
   if (e.target.closest('[data-edit]')) openProd(it);
-});
+}
+$('#mList').addEventListener('click', prodClick); $('#mdList').addEventListener('click', prodClick);
 $('#mList').addEventListener('click', e => { const b = e.target.closest('[data-addcat]'); if (b) openProd(null, Number(b.dataset.addcat)); });
 // Hoja de producto
 let editing = null;
@@ -1171,6 +1297,7 @@ function openProd(it, catId){
   $('#pEtiq').value = it?.etiqueta || ''; $('#pOCup').value = it?.precio_oferta_cup != null ? Number(it.precio_oferta_cup) : '';
   $('#pOUsd').value = it?.precio_oferta_cup != null ? usd2(it.precio_oferta_cup) : '';
   $('#pTasaHint').textContent = `Tasa actual: 1 USD = ${tasa()} CUP`;
+  $('#pDia').checked = !!it?.del_dia; $('#pIncl').value = it?.incluye || '';
   $('#pDel').hidden = !it; $('#pDel').textContent = 'Eliminar'; delete $('#pDel').dataset.armed;
   $('#ovProd').classList.add('open'); setTimeout(() => $('#pNombre').focus(), 50);
 }
@@ -1193,7 +1320,8 @@ $('#fProd').onsubmit = async e => {
   const r = { categoria_id: Number(catId), nombre: $('#pNombre').value.trim(), descripcion: $('#pDesc').value.trim(),
               precio_cup: Math.round(Number($('#pCup').value)), disponible: $('#pDisp').checked,
               destacado: $('#pDest').checked, etiqueta: $('#pDest').checked ? ($('#pEtiq').value.trim() || null) : null,
-              precio_oferta_cup: $('#pDest').checked && $('#pOCup').value !== '' ? Math.round(Number($('#pOCup').value)) : null };
+              precio_oferta_cup: $('#pDest').checked && $('#pOCup').value !== '' ? Math.round(Number($('#pOCup').value)) : null,
+              del_dia: $('#pDia').checked, incluye: $('#pIncl').value.split('\n').map(x => x.trim()).filter(Boolean).join('\n') || null };
   if (!r.nombre || !($('#pCup').value !== '' && r.precio_cup >= 0)) return toast('Completa nombre y precio');
   if (!editing){ // nuevo: al final de su sección
     const enCat = P.menu.filter(i => i.categoria_id === r.categoria_id);
@@ -1641,6 +1769,151 @@ $('#btnXlsx').onclick = async () => {
   b.disabled = false; b.textContent = '📥 Descargar Excel';
 };
 document.querySelector('[data-v="vVentas"]').addEventListener('click', () => { if (P.rol === 'admin') loadVentas(); });
+
+
+// ---------- Reservas ----------
+const hoyCuba = (dias = 0) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Havana' }).format(new Date(Date.now() + dias * 864e5));
+const fDiaLargo = f => new Date(f + 'T12:00:00').toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+const RESTXT = { pendiente: 'Por responder', confirmada: 'Confirmada', rechazada: 'Rechazada', cancelada: 'Cancelada por el cliente' };
+function pintarResCfg(){
+  const on = !!P.settings?.reservas_activo;
+  $('#swRes').classList.toggle('on', on); $('#lbRes').textContent = on ? 'Encendidas: el formulario se ve en la carta' : 'Apagadas';
+  document.querySelector('.rescfg').classList.toggle('off', !on);
+  if (document.activeElement !== $('#resMax')) $('#resMax').value = P.settings?.reservas_max_personas || 12;
+  if (document.activeElement !== $('#resAvisoIn')) $('#resAvisoIn').value = P.settings?.reservas_aviso || '';
+}
+$('#tgRes').onclick = async () => {
+  const nuevo = !P.settings.reservas_activo;
+  const { error } = await db.from('settings').update({ reservas_activo: nuevo }).eq('id', 1);
+  if (error) return toast('No se pudo cambiar: ' + error.message);
+  P.settings.reservas_activo = nuevo; pintarResCfg(); toast(nuevo ? 'Reservas encendidas: el formulario ya se ve en la carta' : 'Reservas apagadas');
+};
+$('#resCfgSave').onclick = async () => {
+  const upd = { reservas_max_personas: Math.min(60, Math.max(1, Math.round(Number($('#resMax').value) || 12))), reservas_aviso: $('#resAvisoIn').value.trim() || null };
+  const { error } = await db.from('settings').update(upd).eq('id', 1);
+  if (error) return toast('Error: ' + error.message);
+  Object.assign(P.settings, upd); pintarResCfg(); toast('Ajustes de reservas guardados ✔');
+};
+async function loadReservas(){
+  const { data, error } = await db.from('reservas').select('*').gte('fecha', hoyCuba(-7)).order('fecha').order('hora');
+  if (error) return;
+  P.res = data; renderReservas();
+}
+const waNum = t => { let d = String(t || '').replace(/\D/g, ''); if (d.length === 8) d = '53' + d; return d.length >= 8 ? d : ''; };
+function resWa(r){
+  const n = waNum(r.contacto); if (!n) return '';
+  const nom = P.settings?.nombre || 'Las Tres Lucías', cuando = `${fDiaLargo(r.fecha)} a las ${hTxt(r.hora)}`;
+  const txt = r.estado === 'confirmada' ? `Hola ${r.nombre} 👋 Te confirmamos tu reserva en ${nom} para el ${cuando}, ${r.personas} ${r.personas > 1 ? 'personas' : 'persona'}. ¡Te esperamos!`
+    : r.estado === 'rechazada' ? `Hola ${r.nombre}, lo sentimos: no podemos aceptar tu reserva del ${cuando}.${r.respuesta ? ' ' + r.respuesta : ''} ¡Esperamos verte pronto en ${nom}!`
+    : `Hola ${r.nombre} 👋 Te escribimos de ${nom} por tu reserva del ${cuando}.`;
+  return `https://wa.me/${n}?text=${encodeURIComponent(txt)}`;
+}
+function resCard(r){
+  const wa = resWa(r), pasada = r.fecha < hoyCuba(0);
+  return `<div class="rescard ${r.estado}" data-rid="${r.id}">
+    <div>
+      <div class="rh">${hTxt(r.hora)} · ${esc(r.nombre)} <small>#${r.numero} · ${r.personas} ${r.personas > 1 ? 'personas' : 'persona'}</small></div>
+      <div class="rd"><span class="rest ${r.estado}">${RESTXT[r.estado]}</span> ${fDiaLargo(r.fecha)} · 📞 <a href="tel:${esc(r.contacto.replace(/[^\d+]/g, ''))}">${esc(r.contacto)}</a>
+        ${r.nota ? `<br>📝 ${esc(r.nota)}` : ''}${r.respuesta ? `<br>💬 Respuesta: ${esc(r.respuesta)}` : ''}${r.atendida_por ? `<br><span class="hint">Atendida por ${esc(r.atendida_por)}</span>` : ''}</div>
+    </div>
+    <div class="racts">
+      ${r.estado === 'pendiente' && !pasada ? `<input data-resp maxlength="140" placeholder="Mensaje para el cliente (opcional)">
+        <button class="btn sm sec" data-rest="rechazada">Rechazar</button><button class="btn sm" data-rest="confirmada">Confirmar ✔</button>` : ''}
+      ${r.estado === 'confirmada' && !pasada ? `<button class="btn sm sec" data-rest="cancelada">Anular</button>` : ''}
+      ${wa && ['confirmada','rechazada'].includes(r.estado) ? `<a class="btn sm sec" target="_blank" rel="noopener" href="${wa}" style="text-decoration:none">💬 Avisar por WhatsApp</a>` : ''}
+    </div>
+  </div>`;
+}
+function renderReservas(){
+  const L = P.res || [], hoy = hoyCuba(0);
+  const pend = L.filter(r => r.estado === 'pendiente' && r.fecha >= hoy);
+  const deHoy = L.filter(r => r.fecha === hoy && r.estado !== 'pendiente');
+  const prox = L.filter(r => r.fecha > hoy && r.estado !== 'pendiente');
+  const ant = L.filter(r => r.fecha < hoy).reverse();
+  $('#rsP').textContent = pend.length; $('#rsH').textContent = L.filter(r => r.fecha === hoy && r.estado === 'confirmada').length; $('#rsF').textContent = L.filter(r => r.fecha > hoy && r.estado === 'confirmada').length;
+  $('#resCount').hidden = !pend.length; $('#resCount').textContent = pend.length;
+  $('#resBan').hidden = !pend.length;
+  $('#resBan').textContent = `📅 ${pend.length === 1 ? 'Hay 1 reserva' : `Hay ${pend.length} reservas`} esperando respuesta. Toca aquí para verlas.`;
+  const grp = (t, arr, vacio) => `<div class="resgrp"><h2>${t} <span class="hint">${arr.length || ''}</span></h2>${arr.length ? arr.map(resCard).join('') : `<p class="hint">${vacio}</p>`}</div>`;
+  $('#resList').innerHTML = grp('⏳ Por responder', pend, 'No hay reservas esperando respuesta.')
+    + grp('📍 Hoy', deHoy, 'No hay reservas para hoy.')
+    + grp('🗓️ Próximos días', prox, 'No hay reservas para los próximos días.')
+    + (ant.length ? `<details class="resgrp"><summary class="hint" style="margin-top:16px;cursor:pointer">Últimos 7 días (${ant.length})</summary>${ant.map(resCard).join('')}</details>` : '');
+}
+$('#resBan').onclick = () => document.querySelector('[data-v="vRes"]').click();
+document.querySelector('[data-v="vRes"]').addEventListener('click', () => loadReservas());
+$('#resList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-rest]'); if (!b) return;
+  const card = b.closest('[data-rid]'), r = (P.res || []).find(x => x.id === card.dataset.rid), est = b.dataset.rest;
+  if (est === 'cancelada'){ const ok = await confirmar({ titulo: '¿Anular esta reserva?', texto: 'Queda como cancelada. Avisa al cliente si hace falta.', boton: 'Sí, anular' }); if (!ok) return; }
+  const resp = card.querySelector('[data-resp]')?.value.trim() || r.respuesta || null;
+  b.disabled = true;
+  const { error } = await db.from('reservas').update({ estado: est, respuesta: resp, atendida_por: P.nombre, updated_at: new Date().toISOString() }).eq('id', r.id);
+  if (error){ b.disabled = false; return toast('Error: ' + error.message); }
+  Object.assign(r, { estado: est, respuesta: resp, atendida_por: P.nombre }); renderReservas();
+  toast(est === 'confirmada' ? `Reserva de ${r.nombre} confirmada ✔${waNum(r.contacto) ? ' · Puedes avisarle por WhatsApp' : ''}` : est === 'rechazada' ? 'Reserva rechazada' : 'Reserva anulada');
+});
+
+// ---------- Copia de seguridad semanal (solo administrador) ----------
+function revisarCopia(){
+  if (P.rol !== 'admin' || !P.settings) return;
+  const ult = P.settings.ultima_copia ? new Date(P.settings.ultima_copia) : null;
+  const dias = ult ? Math.floor((Date.now() - ult) / 864e5) : null;
+  $('#copiaUlt').textContent = ult ? `Última copia: ${ult.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })} (hace ${dias === 0 ? 'menos de un día' : dias === 1 ? '1 día' : dias + ' días'}).` : 'Todavía no se descargó ninguna copia.';
+  const luego = localStorage.getItem('tl_copia_luego') === hoyCuba(0);
+  $('#copiaBan').hidden = luego || (ult && dias < 7);
+  $('#copiaTxt').textContent = ult ? `La última es de hace ${dias} días.` : 'Todavía no se descargó ninguna.';
+}
+$('#copiaLuego').onclick = () => { localStorage.setItem('tl_copia_luego', hoyCuba(0)); revisarCopia(); toast('Te lo recuerdo mañana'); };
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copia]'); if (!b || P.rol !== 'admin') return;
+  const txt = b.textContent; document.querySelectorAll('[data-copia]').forEach(x => { x.disabled = true; }); b.textContent = 'Preparando…';
+  try {
+    await cargarScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    // desde la última copia (o 7 días atrás), con un máximo de 62 días
+    const ult = P.settings.ultima_copia ? new Date(P.settings.ultima_copia) : null;
+    let desde = new Date(Date.now() - 7 * 864e5); if (ult && ult < desde) desde = ult;
+    if (Date.now() - desde > 62 * 864e5) desde = new Date(Date.now() - 62 * 864e5);
+    desde.setHours(0, 0, 0, 0); const dIso = isoDay(desde), hIso = hoyCuba(0);
+    const [ped, per, cie, res, menu, cats, emp, enl, st] = await Promise.all([
+      db.from('orders').select('*, order_items(*)').gte('created_at', desde.toISOString()).order('created_at'),
+      db.from('perdidas').select('*').gte('fecha', dIso).order('fecha'),
+      db.from('cierres').select('*').gte('fecha', dIso).order('fecha'),
+      db.from('reservas').select('*').gte('fecha', dIso).order('fecha').order('hora'),
+      db.from('menu_items').select('*').order('orden'), db.from('categorias').select('*').order('orden'),
+      db.from('empleados').select('*').order('nombre'), db.from('enlaces').select('*').order('orden'),
+      db.from('settings').select('*').eq('id', 1).single()
+    ]);
+    const err = [ped, per, cie, res, menu, cats, emp, enl, st].find(r => r.error); if (err) throw err.error;
+    const EST2 = { por_confirmar:'Por confirmar', nuevo:'Nuevo', preparando:'Preparando', listo:'Listo', entregado:'Entregado', cancelado:'Cancelado', rechazado:'Rechazado' };
+    const validos = ped.data.filter(o => ['nuevo','preparando','listo','entregado'].includes(o.estado));
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([
+      ['Las Tres Lucías — Copia de seguridad', ''], ['Desde', dIso], ['Hasta', hIso], ['Descargada por', P.nombre], ['Descargada el', new Date().toLocaleString('es')], ['', ''],
+      ['Pedidos (todos)', ped.data.length], ['Pedidos válidos', validos.length], ['Total válido (CUP)', validos.reduce((a, o) => a + Number(o.total_cup), 0)],
+      ['Pérdidas (CUP)', per.data.reduce((a, p) => a + p.cantidad * p.precio_cup, 0)], ['Cierres de caja', cie.data.length], ['Reservas', res.data.length],
+      ['', ''], ['Guarda este archivo en un lugar seguro (computadora, pendrive o nube).', ''], ['Web creada por', 'LunaDoggyBru Studios']
+    ]); ws['!cols'] = [{ wch: 30 }, { wch: 40 }]; XLSX.utils.book_append_sheet(wb, ws, 'Resumen');
+    const add = (n, filas) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas.length ? filas : [{ '(sin datos)': '' }]), n);
+    add('Pedidos', ped.data.map(o => ({ 'Nº': o.numero, 'Fecha': new Date(o.created_at).toLocaleString('es'), 'Origen': o.origen === 'local' ? 'Local' : 'Web', 'Cargado por': o.creado_por || '', 'Mesa': o.mesa || '', 'Cliente': o.cliente || '', 'Estado': EST2[o.estado] || o.estado, 'Total CUP': Number(o.total_cup), 'Tasa': Number(o.tasa), 'Total USD': +(o.total_cup / o.tasa).toFixed(2), 'Nota': o.nota || '' })));
+    add('Detalle de pedidos', ped.data.flatMap(o => (o.order_items || []).map(i => ({ 'Pedido Nº': o.numero, 'Fecha': new Date(o.created_at).toLocaleString('es'), 'Producto': i.nombre, 'Cantidad': i.cantidad, 'Precio CUP': Number(i.precio_cup), 'Subtotal CUP': i.cantidad * i.precio_cup, 'Estado': EST2[o.estado] || o.estado }))));
+    add('Cierres de caja', cie.data.map(c => ({ 'Día': c.fecha, 'Encargado': c.encargado, 'Esperado CUP': Number(c.esperado_cup), 'Contado CUP': Number(c.contado_cup), 'Contado USD': Number(c.contado_usd), 'Tasa': Number(c.tasa), 'Diferencia CUP': Number(c.diferencia_cup), 'Justificación': c.justificacion || '', 'Trabajaron': (c.empleados || []).join(', ') })));
+    add('Pérdidas', per.data.map(p => ({ 'Día': p.fecha, 'Producto': p.nombre, 'Cantidad': p.cantidad, 'Motivo': p.motivo, 'Valor CUP': p.cantidad * p.precio_cup, 'Nota': p.nota || '', 'Registrado por': p.registrado_por || '' })));
+    add('Reservas', res.data.map(r => ({ 'Nº': r.numero, 'Día': r.fecha, 'Hora': hTxt(r.hora), 'Nombre': r.nombre, 'Contacto': r.contacto, 'Personas': r.personas, 'Estado': RESTXT[r.estado] || r.estado, 'Nota': r.nota || '', 'Respuesta': r.respuesta || '', 'Atendida por': r.atendida_por || '' })));
+    const cn = id => (cats.data.find(c => c.id === id) || {}).nombre || '';
+    add('Carta', menu.data.map(i => ({ 'Sección': cn(i.categoria_id), 'Producto': i.nombre, 'Descripción': i.descripcion || '', 'Incluye': i.incluye || '', 'Precio CUP': Number(i.precio_cup), 'Disponible': i.disponible ? 'Sí' : 'No', 'Menú del día': i.del_dia ? 'Sí' : '', 'Destacado': i.destacado ? (i.etiqueta || 'Sí') : '', 'Precio oferta CUP': i.precio_oferta_cup != null ? Number(i.precio_oferta_cup) : '' })));
+    add('Secciones', cats.data.map(c => ({ 'Orden': c.orden, 'Sección': c.nombre })));
+    add('Empleados', emp.data.map(x => ({ 'Nombre': x.nombre, 'Cargo': x.cargo || '', 'Activo': x.activo ? 'Sí' : 'No' })));
+    add('Redes y enlaces', enl.data.map(x => ({ 'Nombre': x.nombre, 'Enlace': x.url, 'Visible': x.visible ? 'Sí' : 'No' })));
+    const S0 = st.data; add('Ajustes', [['Nombre', S0.nombre], ['Tasa', Number(S0.tasa)], ['Horario', S0.horario || ''], ['Dirección', S0.direccion || ''], ['Teléfono', S0.telefono || ''], ['WhatsApp', S0.whatsapp || ''], ['Mesas', S0.num_mesas], ['Cierre automático (min)', S0.auto_cierre_min], ['Menú del día', S0.menu_dia_activo ? 'Encendido' : 'Apagado'], ['Reservas', S0.reservas_activo ? 'Encendidas' : 'Apagadas']].map(([k, v]) => ({ 'Ajuste': k, 'Valor': v })));
+    XLSX.writeFile(wb, `Las-Tres-Lucias_copia_${dIso}_a_${hIso}.xlsx`);
+    const ahora = new Date().toISOString();
+    const { error } = await db.from('settings').update({ ultima_copia: ahora }).eq('id', 1);
+    if (!error) P.settings.ultima_copia = ahora;
+    localStorage.removeItem('tl_copia_luego'); revisarCopia(); toast('Copia de seguridad descargada ✔ Guárdala en un lugar seguro');
+  } catch (err) { toast('No se pudo crear la copia: ' + (err.message || err)); }
+  document.querySelectorAll('[data-copia]').forEach(x => { x.disabled = false; }); b.textContent = txt;
+});
 
 // ---------- Personal (admin) ----------
 async function staffCall(body){

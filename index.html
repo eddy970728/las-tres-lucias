@@ -225,6 +225,40 @@ body.hascall .pie{padding-bottom:180px}
 input,textarea{background:#fffaea;border-color:#D9C48A;font-family:inherit}
 a:focus-visible,button:focus-visible{outline:3px solid var(--franja);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Menú del día y reservas */
+#mdia{background:var(--franja);color:#F4E7C2;border-radius:10px;padding:8px 16px 10px;margin:10px 0 16px;box-shadow:inset 0 -6px 0 var(--carmin)}
+#mdia .dtitle{color:#FFF3D6;text-align:left;font-size:22px;margin-bottom:0}
+.mdia-sub{font-size:13px;opacity:.8;margin:0 0 6px}
+#mdia .item{border-bottom-color:rgba(244,231,194,.2)}
+#mdia .item:last-child{border-bottom:0}
+#mdia .item h4,#mdia .price{color:#FFF3D6}
+#mdia .item p,#mdia .price small{color:#D9CCA8}
+#mdia .dots{border-color:rgba(244,231,194,.35)}
+#mdia .add{background:var(--placa);color:var(--hierro);border-color:var(--placa)}
+#mdia .qb{border-color:#D9CCA8;color:#FFF3D6}
+.incl{list-style:none;margin:4px 0 0;padding:0;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 6px}
+.incl li{background:rgba(42,32,29,.07);border-radius:99px;padding:1px 9px}
+#mdia .incl li{background:rgba(255,243,214,.12);color:#F4E7C2}
+#reservas{margin-top:34px}
+#reservas h2{color:var(--carmin)}
+.res-intro{margin:4px 0 12px;max-width:62ch}
+.res-aviso{background:var(--cal2);border-left:4px solid var(--laton);padding:8px 12px;border-radius:0 8px 8px 0;font-size:14px}
+.res-form{background:var(--cal2);border:1px solid var(--linea);border-top:6px solid var(--carmin);border-radius:6px 6px 12px 12px;padding:14px 16px 16px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
+.res-grid label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.res-grid input,.res-grid select{font:inherit;font-weight:400;padding:10px 11px;border:1.5px solid #D8C894;border-radius:8px;background:#FFFDF6;color:var(--hierro);min-height:44px}
+.res-grid input:focus,.res-grid select:focus{outline:2px solid var(--franja);outline-offset:1px}
+.res-full{grid-column:1/-1}
+.opc{font-weight:400;opacity:.7}
+.res-msg{min-height:1.2em;margin:10px 0 0;font-size:14px;color:#B3261E}
+.res-priv{font-size:12.5px;opacity:.75;margin:10px 0 0}
+.res-card{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFFDF6;border:1px solid var(--linea);border-left:6px solid var(--laton);border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.res-card.confirmada{border-left-color:#2F7A4A}.res-card.rechazada,.res-card.cancelada{border-left-color:#9b8e7c;opacity:.85}
+.res-card b{font-family:'Zilla Slab',Georgia,serif;font-size:17px}
+.res-card .st{font-size:14px}
+.res-card button{font:inherit;font-size:13px;background:none;border:1.5px solid #D9B9A0;color:var(--carmin);border-radius:8px;padding:6px 10px;cursor:pointer}
+body.modo-mesa #reservas,body.modo-llevar #reservas{display:none}
 </style>
 </head>
 <body>
@@ -253,9 +287,29 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--franja);outline-off
     <p class="rate" id="rate"></p>
     <p class="upd" id="upd"></p>
     <p class="upd">Los precios en USD son de referencia, calculados con la tasa del día. El cobro final se hace en el local.</p>
+    <div id="mdia" hidden><h3 class="dtitle" id="mdiaTit">🍱 Menú del día</h3><p class="mdia-sub">Precio cerrado, ya todo incluido.</p><div id="mdiaList"></div></div>
     <div id="dest" hidden><h3 class="dtitle">⭐ Destacados</h3><div id="destList"></div></div>
     <nav class="tabs" id="tabs"></nav>
     <div id="list"><p class="loading">Cargando la carta…</p></div>
+  </section>
+  <section id="reservas" hidden>
+    <h2>Reserva tu mesa</h2>
+    <p class="res-intro">Elige el día y la hora y te confirmamos por aquí mismo. Si nos dejas tu WhatsApp, también te escribimos.</p>
+    <p class="res-aviso" id="resAviso" hidden></p>
+    <div id="misRes"></div>
+    <form id="fRes" class="res-form" novalidate>
+      <div class="res-grid">
+        <label>Tu nombre<input id="rNombre" maxlength="60" autocomplete="name" required placeholder="Ej: Carlos Pérez"></label>
+        <label>Teléfono o WhatsApp<input id="rTel" maxlength="40" inputmode="tel" autocomplete="tel" required placeholder="Ej: +53 5 123 4567"></label>
+        <label>Día<input id="rFecha" type="date" required></label>
+        <label>Hora<input id="rHora" type="time" step="900" required></label>
+        <label>Personas<select id="rPers"></select></label>
+        <label class="res-full"><span>Nota <span class="opc">(opcional)</span></span><input id="rNota" maxlength="200" placeholder="Ej: cumpleaños, silla para niño…"></label>
+      </div>
+      <p class="res-msg" id="rMsg" role="status"></p>
+      <button class="primary" id="rSend">Pedir la reserva</button>
+      <p class="res-priv">Tu nombre y teléfono solo los ve el personal para atender la reserva y se borran a los 90 días. <a href="privacidad.html">Aviso de privacidad</a></p>
+    </form>
   </section>
   <section id="info" class="visita">
     <h2>Visítanos</h2>
@@ -288,14 +342,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--franja);outline-off
     <p class="emp-nota">Las solicitudes se reciben en persona. No pedimos ni guardamos datos por la web.</p>
   </section>
   <section class="privbox" id="privBox" hidden>
-    <p>🔒 <b>No recopilamos información personal de quienes visitan nuestra carta</b> y respetamos tu privacidad.</p>
+    <p>🔒 <b>No recopilamos información personal de quienes visitan nuestra carta</b> y respetamos tu privacidad.<span id="privRes" hidden> Si haces una reserva, solo guardamos tu nombre y teléfono para atenderla.</span></p>
     <a href="privacidad.html">Leer el aviso de privacidad →</a>
   </section>
 </main>
 <footer class="pie">
   <div class="pie-in">
     <p class="pie-nombre">Las Tres Lucías</p>
-    <nav class="pie-links"><a href="#menu">La carta</a><a href="#info">Visítanos</a><a href="#empleo" id="lnkEmpleo" hidden>Trabaja con nosotros</a><a href="privacidad.html">Aviso de privacidad</a></nav>
+    <nav class="pie-links"><a href="#menu">La carta</a><a href="#reservas" id="lnkRes" hidden>Reservas</a><a href="#info">Visítanos</a><a href="#empleo" id="lnkEmpleo" hidden>Trabaja con nosotros</a><a href="privacidad.html">Aviso de privacidad</a></nav>
     <p class="pie-cred">Web creada por <b>LunaDoggyBru Studios</b></p>
   </div>
 </footer>
@@ -405,7 +459,7 @@ const alt  = v => S.cur === 'CUP' ? fUSD(v) : fCUP(v);
 async function load(){
   const [s, m, en] = await Promise.all([
     db.from('settings').select('*').eq('id', 1).single(),
-    db.from('menu_items').select('id,nombre,descripcion,precio_cup,orden,updated_at,destacado,etiqueta,precio_oferta_cup,categorias(id,nombre,orden)').order('orden').order('id'),
+    db.from('menu_items').select('id,nombre,descripcion,precio_cup,orden,updated_at,destacado,etiqueta,precio_oferta_cup,del_dia,incluye,categorias(id,nombre,orden)').order('orden').order('id'),
     db.from('enlaces').select('nombre,url,icono').order('orden').order('id')
   ]);
   if (s.error || m.error){
@@ -425,15 +479,17 @@ async function load(){
   $('#bCerrado').hidden = S.abierto || S.modo === 'calc';
   $('#bCalc').hidden = S.modo !== 'calc';
   $('#privBox').hidden = S.modo !== 'calc';
-  renderEmpleo(st);
+  renderEmpleo(st); renderReservas(st);
   const wa = waLinkTo(`Hola, ${st.nombre} 👋 Tengo una consulta: `);
   document.querySelectorAll('.wa-link').forEach(a => { a.hidden = !wa; if (wa) a.href = wa; });
   $('#iWaBox').hidden = !wa;
   const ult = Math.max(0, ...[st.updated_at, ...m.data.map(i => i.updated_at)].map(d => new Date(d).getTime()).filter(x => !isNaN(x)));
   if (ult > 0) $('#upd').textContent = '✓ Carta actualizada el ' + new Date(ult).toLocaleDateString('es', { day:'numeric', month:'long' }) + ' a las ' + new Date(ult).toLocaleTimeString('es', { hour:'2-digit', minute:'2-digit' });
-  S.items = {}; const cats = {};
+  S.items = {}; const cats = {}; S.dia = []; S.diaTit = st.menu_dia_titulo || 'Menú del día';
   m.data.forEach(i => {
-    i.precio_cup = Number(i.precio_cup); S.items[i.id] = i;
+    i.precio_cup = Number(i.precio_cup);
+    if (i.del_dia){ if (st.menu_dia_activo){ S.items[i.id] = i; S.dia.push(i); } return; }
+    S.items[i.id] = i;
     const c = i.categorias || { id: 0, nombre: 'Otros', orden: 9999 };
     (cats[c.id] ||= { cat: c.nombre, orden: c.orden, items: [] }).items.push(i);
   });
@@ -502,7 +558,73 @@ function renderEmpleo(st){
   $('#eWa').hidden = !wa;
   if (wa) $('#eWa').href = `https://wa.me/${wa}?text=${encodeURIComponent(`Hola, ${st.nombre} 👋 Me interesa trabajar con ustedes. ¿Están recibiendo solicitudes?`)}`;
 }
+
+// ---- Reservas (se activan o desactivan desde el panel) ----
+const isoCuba = (dias = 0) => { const d = new Date(Date.now() + dias * 864e5); return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Havana' }).format(d); };
+const fechaLarga = f => new Date(f + 'T12:00:00').toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+const RES_EST = { pendiente: '⏳ Esperando respuesta', confirmada: '✅ Confirmada', rechazada: '❌ No pudimos aceptarla', cancelada: 'Cancelada' };
+function misReservas(){ try { return JSON.parse(store.get('tl_res') || '[]'); } catch(e){ return []; } }
+function renderReservas(st){
+  const show = S.modo === 'calc' && st.reservas_activo;
+  $('#reservas').hidden = !show; $('#lnkRes').hidden = !show; $('#privRes').hidden = !show;
+  if (!show) return;
+  S.resMax = st.reservas_max_personas || 12;
+  $('#resAviso').hidden = !st.reservas_aviso; $('#resAviso').textContent = st.reservas_aviso || '';
+  const f = $('#rFecha'); f.min = isoCuba(0); f.max = isoCuba(60); if (!f.value) f.value = isoCuba(0);
+  if (!$('#rPers').options.length || $('#rPers').dataset.max != S.resMax){
+    $('#rPers').innerHTML = Array.from({ length: S.resMax }, (_, k) => `<option value="${k + 1}"${k === 1 ? ' selected' : ''}>${k + 1} ${k ? 'personas' : 'persona'}</option>`).join('');
+    $('#rPers').dataset.max = S.resMax;
+  }
+  if (!$('#rNombre').value) $('#rNombre').value = store.get('tl_name') || '';
+  pintarMisReservas();
+}
+async function pintarMisReservas(){
+  const lista = misReservas(); if (!lista.length){ $('#misRes').innerHTML = ''; return; }
+  const res = await Promise.all(lista.map(id => db.rpc('estado_reserva', { p_id: id, p_device: deviceId() }).then(r => r.data && r.data[0] ? { id, ...r.data[0] } : null)));
+  const vivas = res.filter(r => r && r.fecha >= isoCuba(-1));
+  store.set('tl_res', JSON.stringify(vivas.map(r => r.id)));
+  $('#misRes').innerHTML = vivas.map(r => `<div class="res-card ${r.estado}">
+      <div><b>Reserva #${r.numero} · ${fechaLarga(r.fecha)}, ${hTxt(r.hora)}</b><div class="st">${r.personas} ${r.personas > 1 ? 'personas' : 'persona'} · ${RES_EST[r.estado] || r.estado}${r.respuesta ? ' · ' + esc(r.respuesta) : ''}</div></div>
+      ${['pendiente','confirmada'].includes(r.estado) ? `<button data-cancel="${r.id}">Cancelar reserva</button>` : ''}
+    </div>`).join('');
+}
+$('#misRes').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cancel]'); if (!b) return;
+  if (!confirm('¿Cancelar esta reserva?')) return;
+  b.disabled = true;
+  const { error } = await db.rpc('cancelar_reserva', { p_id: b.dataset.cancel, p_device: deviceId() });
+  if (error) alert('No se pudo cancelar: ' + error.message);
+  pintarMisReservas();
+});
+$('#fRes').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#rMsg'), btn = $('#rSend'); msg.textContent = ''; msg.style.color = '';
+  const nombre = $('#rNombre').value.trim(), tel = $('#rTel').value.trim(), fecha = $('#rFecha').value, hora = $('#rHora').value;
+  if (!nombre) return (msg.textContent = 'Escribe tu nombre.', $('#rNombre').focus());
+  if (tel.replace(/\D/g, '').length < 7) return (msg.textContent = 'Escribe un teléfono o WhatsApp válido.', $('#rTel').focus());
+  if (!fecha || !hora) return (msg.textContent = 'Elige el día y la hora.');
+  if (S.semana){
+    const dia = new Date(fecha + 'T12:00:00').getDay(), h = S.semana[dia];
+    if (!h) return (msg.textContent = `Los ${DIAS[dia]} estamos cerrados. Elige otro día.`);
+    const a = aMin(h.abre), c0 = aMin(h.cierra), c = c0 <= a ? c0 + 1440 : c0, m = aMin(hora), mm = m < a && c > 1440 ? m + 1440 : m;
+    if (mm < a || mm > c - 30) return (msg.textContent = `Ese día atendemos de ${hTxt(h.abre)} a ${hTxt(h.cierra)}. Elige una hora dentro del horario.`);
+  }
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  const { data, error } = await db.rpc('pedir_reserva', { p_nombre: nombre, p_contacto: tel, p_fecha: fecha, p_hora: hora, p_personas: Number($('#rPers').value), p_nota: $('#rNota').value, p_device: deviceId() });
+  btn.disabled = false; btn.textContent = 'Pedir la reserva';
+  if (error){ msg.textContent = error.message || 'No se pudo enviar. Revisa tu conexión.'; return; }
+  store.set('tl_name', nombre);
+  const ids = misReservas(); ids.unshift(data[0].id); store.set('tl_res', JSON.stringify(ids.slice(0, 5)));
+  $('#rNota').value = ''; $('#rHora').value = '';
+  msg.style.color = '#2F7A4A'; msg.textContent = `¡Listo! Pedimos la reserva #${data[0].numero}. Te confirmamos pronto; puedes ver la respuesta aquí arriba.`;
+  pintarMisReservas();
+});
+setInterval(() => { if (!$('#reservas').hidden && misReservas().length && document.visibilityState === 'visible') pintarMisReservas(); }, 60000);
+
 function render(){
+  $('#mdia').hidden = !S.dia.length;
+  $('#mdiaTit').textContent = '🍱 ' + S.diaTit;
+  $('#mdiaList').innerHTML = S.dia.map(itemHTML).join('');
   const dest = Object.values(S.items).filter(i => i.destacado).sort((a,b) => a.orden - b.orden);
   $('#dest').hidden = !dest.length;
   $('#destList').innerHTML = dest.map(itemHTML).join('');
@@ -519,6 +641,7 @@ function itemHTML(i){
       <div class="row"><h4>${esc(i.nombre)}${i.destacado && i.etiqueta ? `<span class="badge-et">${esc(i.etiqueta)}</span>` : ''}</h4><span class="dots"></span>
         <span class="price">${precio(i) !== i.precio_cup ? `<s>${main(i.precio_cup)}</s>` : ''}${main(precio(i))}<small>${alt(precio(i))}</small></span></div>
       ${i.descripcion ? `<p>${esc(i.descripcion)}</p>` : ''}
+      ${i.incluye ? `<ul class="incl">${String(i.incluye).split('\n').map(x => x.trim()).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     </div>
     <div class="ctrl">${(S.modo !== 'calc' && !S.abierto) ? '' : q
       ? `<button class="qb" data-act="-" aria-label="Quitar">−</button><span class="q">${q}</span><button class="qb" data-act="+" aria-label="Agregar">+</button>`

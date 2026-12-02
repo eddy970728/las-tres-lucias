@@ -95,6 +95,12 @@ Sección de la carta pública (debajo de Visítanos) con los derechos del emplea
 - **👷 Empleados (opcional, en Personal):** nombre y cargo del resto del personal, sin cuenta. Si se registran, aparecen en el cierre y en el informe.
 - **App de Windows 1.0.2:** instalador de un clic con acceso directo y pantalla de carga con el logo. Si no hay internet, lo dice y reintenta.
 
+## Fase 4: menú del día, reservas y copia de seguridad
+
+- **🍱 Menú del día y combos** (Menú → recuadro de arriba; gestor y administrador): un interruptor lo enciende o apaga. Al encenderlo, los platos y combos marcados como "menú del día" salen arriba de la carta, en su propio recuadro, con su título (ej: "Almuerzo de hoy") y lo que incluye cada combo. Al apagarlo desaparecen de la carta (no se borran) y la base de datos tampoco deja pedirlos. El campo "Qué incluye" sirve también para combos fijos de la carta normal.
+- **📅 Reservas** (pestaña Reservas; gestor y administrador): un interruptor muestra u oculta el formulario "Reserva tu mesa" en la carta pública (no en la de las mesas). El cliente deja nombre, teléfono o WhatsApp, día, hora, personas y una nota; la web no deja elegir días cerrados ni horas fuera del horario. En el panel suena y avisa; se confirma o rechaza con un mensaje opcional y un botón "Avisar por WhatsApp" con el texto ya escrito. El cliente ve la respuesta en la misma página y puede cancelar. Se configura el máximo de personas y un aviso (ej: "Guardamos la mesa 15 minutos"). Límites anti-troll: 2 reservas esperando por celular, 4 por día, 60 días hacia adelante. Las reservas se borran solas 90 días después de su fecha.
+- **🛟 Copia de seguridad semanal** (solo administrador): cada 7 días el panel muestra un aviso "Copia de seguridad semanal pendiente". El botón descarga un Excel con todo desde la última copia: pedidos, detalle, cierres de caja, pérdidas, reservas, carta, secciones, empleados, redes y ajustes. "Mañana" lo pospone un día. También se puede descargar cuando quieras en Ventas → "Descargar copia ahora". Descargar la copia no cambia la fecha de "carta actualizada" que ven los clientes.
+
 ## Uso diario
 
 - **Activar sonido** (botón arriba en el panel) al abrirlo, para que suene un aviso con cada pedido nuevo.
