@@ -360,6 +360,26 @@ td{border-top-color:var(--linea)}
 .copia-box h3{margin:0 0 4px}
 .copia-box>div{flex:1 1 380px}
 @media(max-width:760px){.rescfg-grid{grid-template-columns:1fr}.rescard{grid-template-columns:1fr}.racts{justify-content:flex-start}.racts input{width:100%}}
+
+/* Contacta al creador */
+#vCreador{max-width:980px;margin:0 auto}
+.cr-hero{display:flex;gap:16px;align-items:flex-start;background:var(--hierro);color:#EADFC4;border-radius:14px;padding:22px 24px 26px;box-shadow:inset 0 -8px 0 var(--carmin)}
+.cr-hero img{border-radius:14px;flex:0 0 auto}
+.cr-firma{font-size:13px;font-weight:600;color:var(--placa);margin:0 0 4px;letter-spacing:.02em}
+.cr-hero h2{font-family:'Zilla Slab',Georgia,serif;color:#FFF3D6;font-size:26px;line-height:1.15;margin:0 0 8px}
+.cr-hero p{margin:0;max-width:62ch;line-height:1.55}
+.cr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+.cr-card{background:#FFFDF6;border:1px solid var(--linea);border-radius:12px;padding:14px 16px}
+.cr-card h3{font-family:'Zilla Slab',Georgia,serif;color:var(--carmin);font-size:18px;margin:0 0 6px}
+.cr-card p{margin:0;font-size:14px;line-height:1.5;color:#4C3D31}
+.cr-tl{background:#E9EEF6;border:1px solid var(--franja);border-left:6px solid var(--franja);border-radius:10px;padding:12px 16px}
+.cr-tl h3{font-family:'Zilla Slab',Georgia,serif;color:var(--franja);margin:0 0 4px;font-size:18px}
+.cr-tl p{margin:0;line-height:1.5}
+.cr-contacto{text-align:center;padding:22px 10px 6px}
+.cr-contacto>p{margin:0;color:#6A5747}
+.cr-mail{display:inline-block;font-family:'Zilla Slab',Georgia,serif;font-size:clamp(20px,4.5vw,28px);font-weight:700;color:var(--carmin);margin:4px 0 14px;word-break:break-all}
+.cr-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media(max-width:760px){.cr-hero{flex-direction:column;padding:18px}.cr-hero h2{font-size:22px}.cr-btns .btn{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -402,6 +422,7 @@ td{border-top-color:var(--linea)}
       <button data-v="vVentas" class="admin-only">📊 Ventas</button>
       <button data-v="vPersonal" class="admin-only">👥 Personal</button>
       <button data-v="vPriv">🔒 Privacidad</button>
+      <button data-v="vCreador">✉️ Contacta al creador</button>
     </nav>
     <span class="badge" id="who"></span>
     <div class="toggle" id="tgAbierto" title="Si está apagado, los clientes ven la carta pero no pueden pedir"><div class="sw" id="swAbierto"></div><span id="lbAbierto">Recibiendo pedidos</span></div>
@@ -771,6 +792,37 @@ td{border-top-color:var(--linea)}
     </section>
 
     <!-- PRIVACIDAD (todos) -->
+    <!-- CONTACTA AL CREADOR -->
+    <section class="view" id="vCreador">
+      <div class="cr-hero">
+        <img src="icons/panel-192.png" alt="" width="56" height="56">
+        <div>
+          <p class="cr-firma">LunaDoggyBru Studios</p>
+          <h2>¿Tu negocio necesita su propia app o página web?</h2>
+          <p>Este panel, la carta con pedidos por QR y la app de Windows de Las Tres Lucías son obra de LunaDoggyBru Studios. Hacemos lo mismo, a medida, para negocios de todo tipo y para empresas.</p>
+        </div>
+      </div>
+      <div class="cr-grid">
+        <div class="cr-card"><h3>📱 Apps y páginas web</h3><p>Para cafeterías, restaurantes, tiendas, salones, talleres, servicios y empresas. Se ven bien en celular, tableta y computadora, y también como app de Windows.</p></div>
+        <div class="cr-card"><h3>🛒 Ventas y clientes</h3><p>Cartas y catálogos digitales, pedidos por QR o WhatsApp, reservas, ofertas y precios en varias monedas.</p></div>
+        <div class="cr-card"><h3>👥 Gestión de empleados</h3><p>Cuentas con usuario y clave, roles y permisos, registro de quién trabajó cada día y cierres de caja con responsable.</p></div>
+        <div class="cr-card"><h3>📊 Control del negocio</h3><p>Ventas por día, lo más vendido, informes en Excel y copias de seguridad automáticas.</p></div>
+      </div>
+      <div class="cr-tl">
+        <h3>🛠️ Cambios y arreglos en Las Tres Lucías</h3>
+        <p>Estoy disponible para cambios, arreglos y nuevas funciones en este proyecto. Si algo no funciona como esperas o quieres agregar algo, escríbeme y cuéntame qué necesitas.</p>
+      </div>
+      <div class="cr-contacto">
+        <p>Escríbeme a</p>
+        <a class="cr-mail" href="mailto:lunadoggybrustudios@gmail.com?subject=Quiero%20una%20app%20o%20web%20para%20mi%20negocio">lunadoggybrustudios@gmail.com</a>
+        <div class="cr-btns">
+          <a class="btn big-btn" style="text-decoration:none" href="mailto:lunadoggybrustudios@gmail.com?subject=Quiero%20una%20app%20o%20web%20para%20mi%20negocio">✉️ Pedir mi app o web</a>
+          <a class="btn big-btn sec" style="text-decoration:none" href="mailto:lunadoggybrustudios@gmail.com?subject=Cambio%20o%20arreglo%20en%20Las%20Tres%20Luc%C3%ADas">🛠️ Pedir un cambio en Las Tres Lucías</a>
+          <button class="btn big-btn sec" type="button" id="crCopiar">📋 Copiar correo</button>
+        </div>
+      </div>
+    </section>
+
     <section class="view" id="vPriv">
       <div class="grid2">
         <div>
@@ -817,7 +869,7 @@ td{border-top-color:var(--linea)}
     </section>
   </main>
 </div>
-<p style="text-align:center;font-size:12px;opacity:.55;padding:18px" class="noprint">Panel creado por LunaDoggyBru Studios</p>
+<p style="text-align:center;font-size:12px;padding:18px" class="noprint"><a href="#" id="crPie" style="color:inherit;opacity:.6">Panel creado por LunaDoggyBru Studios · ¿Quieres una app para tu negocio?</a></p>
 <div class="ovl" id="ovConf">
   <form class="sheet2" id="fConf">
     <h3 id="cfTit"></h3>
@@ -1914,6 +1966,14 @@ document.addEventListener('click', async e => {
   } catch (err) { toast('No se pudo crear la copia: ' + (err.message || err)); }
   document.querySelectorAll('[data-copia]').forEach(x => { x.disabled = false; }); b.textContent = txt;
 });
+
+
+// ---------- Contacta al creador ----------
+$('#crCopiar').onclick = async () => {
+  try { await navigator.clipboard.writeText('lunadoggybrustudios@gmail.com'); toast('Correo copiado ✔'); }
+  catch (e) { toast('lunadoggybrustudios@gmail.com'); }
+};
+$('#crPie').onclick = e => { e.preventDefault(); document.querySelector('[data-v="vCreador"]').click(); window.scrollTo({ top: 0 }); };
 
 // ---------- Personal (admin) ----------
 async function staffCall(body){
