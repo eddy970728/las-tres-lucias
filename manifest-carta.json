@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#F6EFE2",
-  "theme_color": "#1F4D3A",
+  "theme_color": "#7E1B24",
   "lang": "es",
   "icons": [
     { "src": "icons/carta-192.png", "sizes": "192x192", "type": "image/png" },

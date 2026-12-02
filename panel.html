@@ -8,7 +8,7 @@
 <title>Panel · Las Tres Lucías</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="manifest" href="manifest-panel.json">
-<meta name="theme-color" content="#1F4D3A">
+<meta name="theme-color" content="#2A201D">
 <link rel="icon" href="icons/panel-192.png">
 <link rel="apple-touch-icon" href="icons/panel-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,14 +19,14 @@
 :root{--verde:#1F4D3A;--oro:#C8A15A;--crema:#F6EFE2;--crema2:#FBF7EF;--terra:#B5543A;--tinta:#2E2A24;--linea:#E3D8C3;--azul:#2D6A9F}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{font-family:'Inter',system-ui,sans-serif;background:#F2EEE6;color:var(--tinta);font-size:15px}
+body{font-family:'Work Sans',system-ui,sans-serif;background:#F2EEE6;color:var(--tinta);font-size:15px}
 button{font:inherit;cursor:pointer;border:0}
 input,textarea,select{font:inherit;padding:8px 10px;border:1px solid #CFC3AB;border-radius:6px;background:#fff;width:100%}
-.serif{font-family:'Playfair Display',serif}
+.serif{font-family:'Zilla Slab',Georgia,serif}
 /* Login */
 #login{min-height:100vh;display:grid;place-items:center;background:var(--verde)}
 .card{background:var(--crema);padding:30px;border-radius:14px;width:min(92vw,360px);border-top:6px double var(--oro)}
-.card h1{font-family:'Playfair Display',serif;color:var(--verde);font-size:28px}
+.card h1{font-family:'Zilla Slab',Georgia,serif;color:var(--verde);font-size:28px}
 .card p{opacity:.7;margin:4px 0 18px;font-size:14px}
 .card label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
 .btn{padding:9px 14px;border-radius:8px;font-weight:600;background:var(--verde);color:#fff;white-space:nowrap}
@@ -38,7 +38,7 @@ input,textarea,select{font:inherit;padding:8px 10px;border:1px solid #CFC3AB;bor
 /* Layout */
 #app{display:none}
 header{background:var(--verde);color:var(--crema);display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap;border-bottom:4px double var(--oro)}
-header h1{font-family:'Playfair Display',serif;font-size:22px;margin-right:auto}
+header h1{font-family:'Zilla Slab',Georgia,serif;font-size:22px;margin-right:auto}
 nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
 nav.tabs button{background:transparent;color:var(--crema);padding:8px 12px;border-radius:8px;font-weight:600;opacity:.75}
 nav.tabs button.on{background:rgba(255,255,255,.15);opacity:1}
@@ -101,8 +101,8 @@ tr.dirty td{background:#FFF8E1}
 /* QR */
 .qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
 .qr{background:var(--crema);border:2px solid var(--verde);border-radius:10px;padding:14px;text-align:center;break-inside:avoid}
-.qr h3{font-family:'Playfair Display',serif;color:var(--verde);font-size:18px}
-.qr .m{font-family:'Playfair Display',serif;font-size:30px;font-weight:800;color:var(--terra);margin:4px 0}
+.qr h3{font-family:'Zilla Slab',Georgia,serif;color:var(--verde);font-size:18px}
+.qr .m{font-family:'Zilla Slab',Georgia,serif;font-size:30px;font-weight:800;color:var(--terra);margin:4px 0}
 .qr img,.qr svg{width:160px;height:160px;display:block;margin:6px auto}
 .qr p{font-size:12px}
 .qr code{font-size:9px;word-break:break-all;opacity:.55;display:block;margin-top:6px}
@@ -118,7 +118,7 @@ tr.dirty td{background:#FFF8E1}
 .mtools{display:flex;flex-direction:column;gap:10px;justify-content:center;min-width:260px}
 .big-btn{padding:13px 18px;font-size:16px}
 .mcat{margin-bottom:18px}
-.mcat h3{font-family:'Playfair Display',serif;color:var(--terra);font-size:20px;padding:4px 2px 8px;border-bottom:1px solid var(--linea);margin-bottom:8px}
+.mcat h3{font-family:'Zilla Slab',Georgia,serif;color:var(--terra);font-size:20px;padding:4px 2px 8px;border-bottom:1px solid var(--linea);margin-bottom:8px}
 .mcat h3 span{font-family:Inter,sans-serif;font-size:12px;background:#E9E2D4;color:var(--tinta);border-radius:99px;padding:1px 8px;vertical-align:middle}
 .prod{display:grid;grid-template-columns:1fr auto auto auto;gap:14px;align-items:center;background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .prod.off{opacity:.6;background:#f7f4ee}
@@ -131,7 +131,7 @@ tr.dirty td{background:#FFF8E1}
 .ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.2s;padding:12px}
 .ovl.open{opacity:1;pointer-events:auto}
 .sheet2{background:var(--crema);border-radius:14px;padding:20px;width:min(520px,100%);max-height:92vh;overflow:auto;border-top:6px double var(--oro)}
-.sheet2 h3{font-family:'Playfair Display',serif;color:var(--verde);font-size:24px}
+.sheet2 h3{font-family:'Zilla Slab',Georgia,serif;color:var(--verde);font-size:24px}
 .sheet2 label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
 .prices{display:flex;align-items:center;gap:10px}
 .pbox{flex:1;display:flex;align-items:center;border:1px solid #CFC3AB;border-radius:8px;background:#fff;overflow:hidden}
@@ -234,7 +234,7 @@ tr.dirty td{background:#FFF8E1}
 body:not(.rol-admin) .admin-only{display:none!important}
 .badge{font-size:12px;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:99px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
-.form h3{font-family:'Playfair Display',serif;color:var(--verde);font-size:20px}
+.form h3{font-family:'Zilla Slab',Georgia,serif;color:var(--verde);font-size:20px}
 .rolp{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:#E9E2D4}
 .rolp.admin{background:var(--verde);color:#fff}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:99}
@@ -246,12 +246,93 @@ body:not(.rol-admin) .admin-only{display:none!important}
   .view{display:none!important}#vQR{display:block!important}
   .qrs{grid-template-columns:repeat(3,1fr)}
 }
+
+/* ===================== Tema "Casa colonial" del panel — LunaDoggyBru Studios ===================== */
+:root{
+  --cal:#F1E3B3; --fondo:#F4EDD6; --carmin:#7E1B24; --carmin2:#9A2531; --hierro:#2A201D; --placa:#D49A78; --franja:#2E3A4D; --laton:#B88A4A;
+  --verde:var(--carmin); --oro:var(--laton); --terra:var(--carmin2); --crema:#FBF6E6; --crema2:#FFFDF6; --tinta:var(--hierro); --linea:#E6D8AE; --azul:var(--franja);
+}
+body{font-family:'Work Sans',system-ui,sans-serif;background:var(--fondo);color:var(--hierro)}
+input,textarea,select{border-color:#D8C894;background:#FFFDF6;font-family:inherit;border-radius:8px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--franja);outline-offset:1px;border-color:var(--franja)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--franja);outline-offset:2px}
+/* Entrada */
+#login{background:linear-gradient(rgba(42,32,29,.72),rgba(42,32,29,.88)),url(img/fachada-suave.webp) center/cover no-repeat,var(--hierro)}
+#login .card{background:#FFFBEE;border-top:0;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden;position:relative;padding-top:26px}
+#login .card::before{content:'';position:absolute;left:0;right:0;top:0;height:8px;background:var(--carmin);box-shadow:0 3px 0 #5A121A}
+.login-logo{display:block;width:64px;height:64px;margin:6px auto 8px;border-radius:14px}
+#login .card h1{color:var(--hierro);text-align:center;font-weight:700;font-size:28px;letter-spacing:.04em;text-transform:uppercase}
+#login .card>p{text-align:center}
+/* Botones */
+.btn{background:var(--carmin);border-radius:8px;font-weight:600;box-shadow:0 2px 0 #57111A}
+.btn:hover{background:var(--carmin2)}
+.btn.sec{background:#FFFDF6;color:var(--carmin);border:1.5px solid #D9B9A0;box-shadow:none}
+.btn.sec:hover{border-color:var(--carmin);background:#FFF6EA}
+.btn.red{background:#B3261E;box-shadow:0 2px 0 #7A1712}
+.big-btn{font-size:15px;padding:11px 18px}
+/* Encabezado: hierro con zócalo carmín */
+header{background:var(--hierro);border-bottom:0;box-shadow:inset 0 -6px 0 var(--carmin),0 2px 0 #5A121A;padding:10px 18px 16px}
+header h1{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;letter-spacing:.05em;text-transform:uppercase;color:#FFF3D6}
+header .logo{width:34px;height:34px;border-radius:9px;flex:0 0 auto}
+nav.tabs button{color:#EADFC4;opacity:.85;font-weight:500;border-radius:99px;padding:7px 13px}
+nav.tabs button:hover{opacity:1;background:rgba(255,243,214,.08)}
+nav.tabs button.on{background:#FFF3D6;color:var(--hierro);opacity:1;font-weight:600}
+.badge{background:rgba(255,243,214,.1);color:#EADFC4}
+.hdr-btn{border-color:rgba(234,223,196,.35);color:#EADFC4;border-radius:8px}
+.toggle{color:#EADFC4}
+main .toggle,.form .toggle,.semrow .toggle,.prod .toggle,.enlrow .toggle,.perrow .toggle{color:inherit}
+.sw.on{background:#3E8E5A}
+/* Indicadores */
+.stat{background:#FFFDF6;border:1px solid var(--linea);border-radius:10px;padding:10px 16px;font-size:13px;color:#6A5747}
+.stat b{font-family:'Zilla Slab',Georgia,serif;font-size:24px;color:var(--hierro);font-weight:700;line-height:1.2}
+/* Pedidos */
+.col{background:#EFE5C6;border-radius:12px}
+.col h2{font-family:'Zilla Slab',Georgia,serif;font-size:17px;text-transform:none;letter-spacing:0;color:var(--hierro)}
+.order{background:#FFFDF6;border-left-width:6px;border-left-color:var(--carmin);border-radius:10px;box-shadow:0 1px 0 #E2D3A6,0 4px 12px rgba(42,32,29,.06)}
+.order.preparando{border-left-color:var(--laton)}
+.order.listo{border-left-color:#3E8E5A}
+.oh .n{font-family:'Zilla Slab',Georgia,serif;font-size:22px}
+.oh .where{color:var(--carmin)}
+.note{background:#FFF3D6}
+.mchip{background:#FFFDF6;border-color:#D8C894;color:#7A6A55;border-radius:8px}
+.mchip.on{background:#E6F2E8;border-color:#3E8E5A;color:#245C37}
+.mchip.call{background:#E6ECF5;border-color:var(--franja);color:var(--franja)}
+.calls{background:#E9EEF6;border-color:var(--franja)}
+.callc{border-left-color:var(--franja)}
+.pc{background:#FFF3C4;border-color:var(--laton)}
+.orig{background:#E9EEF6;color:var(--franja)}
+/* Formularios y secciones */
+.form{background:#FFFDF6;border:1px solid var(--linea);border-radius:12px}
+.form h3,.sheet2 h3{font-family:'Zilla Slab',Georgia,serif;color:var(--carmin);font-weight:700}
+.sheet2{background:#FFFBEE;border-top:8px solid var(--carmin);border-radius:14px}
+table{border:1px solid var(--linea);border-radius:10px;background:#FFFDF6}
+th{background:#EFE5C6;color:#4C3D31}
+td{border-top-color:var(--linea)}
+.tasabox{background:var(--hierro);border-bottom:0;box-shadow:inset 0 -6px 0 var(--carmin);padding-bottom:20px;border-radius:12px}
+.tasabox .btn{background:var(--placa);color:var(--hierro);box-shadow:0 2px 0 #9C6A50}
+.mcat h3{color:var(--carmin)}
+.prod{background:#FFFDF6;border:1px solid var(--linea);box-shadow:none}
+.pprice{color:var(--carmin)}
+.badge-d{background:var(--placa)}
+.destbox{background:#FFF6E6;border-color:var(--placa)}
+.cxline.ok b{color:#2F7A4A}.cxline.mal b{color:#B3261E}
+.loprod{background:#FFFDF6;border-color:#E2D3A6}
+.loprod small{color:var(--carmin)}
+.loticket{border-color:var(--placa);background:#FFFDF6}
+.lochips button.on{background:var(--carmin);border-color:var(--carmin)}
+.danger{background:#FFF1EE;border-color:#B3261E}
+.qr{background:#FFFBEE;border-color:var(--carmin)}
+.qr h3{color:var(--hierro)}
+.qr .m{color:var(--carmin)}
+#toast{background:var(--hierro);border-bottom:3px solid var(--carmin)}
+@media(max-width:760px){header{padding:8px 10px 14px}header h1{font-size:17px}header .logo{width:28px;height:28px}}
 </style>
 </head>
 <body>
 
 <section id="login">
   <form class="card" id="fLogin">
+    <img src="icons/panel-192.png" alt="" class="login-logo" width="64" height="64">
     <h1>Las Tres Lucías</h1>
     <p>Panel del personal</p>
     <label>Usuario</label><input id="lEmail" required autocomplete="username" placeholder="Ej: Yohan Cobos">
@@ -276,7 +357,7 @@ body:not(.rol-admin) .admin-only{display:none!important}
 
 <div id="app">
   <header>
-    <h1>Las Tres Lucías</h1>
+    <h1><img src="icons/panel-192.png" alt="" class="logo" width="34" height="34">Las Tres Lucías</h1>
     <nav class="tabs">
       <button data-v="vPedidos" class="on">📋 Pedidos</button>
       <button data-v="vCaja">🧾 Caja</button>
@@ -1662,17 +1743,17 @@ function genQR(){
 }
 // Imagen para imprimir: nombre arriba, mesa, QR y abajo, pequeño y casi transparente, el crédito del creador
 async function qrCanvas(q){
-  await Promise.all(["800 92px 'Playfair Display'", "600 italic 40px 'Playfair Display'", "400 34px 'Lora'"].map(f => document.fonts.load(f).catch(() => {})));
+  await Promise.all(["700 92px 'Zilla Slab'", "600 40px 'Zilla Slab'", "400 34px 'Work Sans'"].map(f => document.fonts.load(f).catch(() => {})));
   const W = 1200, H = 1650, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
-  x.fillStyle = '#F6EFE2'; x.fillRect(0, 0, W, H);
-  x.strokeStyle = '#1F4D3A'; x.lineWidth = 10; x.strokeRect(30, 30, W - 60, H - 60);
-  x.strokeStyle = '#C8A15A'; x.lineWidth = 3; x.strokeRect(54, 54, W - 108, H - 108);
+  x.fillStyle = '#F1E3B3'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#7E1B24'; x.fillRect(0, H - 70, W, 70); x.strokeStyle = '#7E1B24'; x.lineWidth = 14; x.strokeRect(30, 30, W - 60, H - 60);
+  x.strokeStyle = '#B88A4A'; x.lineWidth = 3; x.strokeRect(56, 56, W - 112, H - 182);
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  x.fillStyle = '#1F4D3A'; x.font = "800 92px 'Playfair Display', Georgia, serif";
+  x.fillStyle = '#2A201D'; x.font = "700 86px 'Zilla Slab', Georgia, serif";
   x.fillText(P.settings?.nombre || 'Las Tres Lucías', W / 2, 200);
-  x.fillStyle = '#C8A15A'; x.font = "34px Georgia, serif"; x.fillText('✦   ✦   ✦', W / 2, 262);
-  x.fillStyle = '#B5543A'; x.font = `800 ${q.nombre.length > 8 ? 110 : 140}px 'Playfair Display', Georgia, serif`;
+  x.fillStyle = '#2E3A4D'; x.fillRect(W / 2 - 300, 232, 600, 52); x.fillStyle = '#F4E7C2'; x.font = "500 30px 'Work Sans', sans-serif"; x.fillText('Cocina cubana y tropical', W / 2, 268);
+  x.fillStyle = '#7E1B24'; x.font = `700 ${q.nombre.length > 8 ? 110 : 140}px 'Zilla Slab', Georgia, serif`;
   x.fillText(q.nombre, W / 2, 420);
   // QR
   const qr = qrcode(0, 'M'); qr.addData(q.url); qr.make();
@@ -1680,10 +1761,10 @@ async function qrCanvas(q){
   x.fillStyle = '#FFFFFF'; x.fillRect(ox, oy, real, real);
   x.fillStyle = '#111111';
   for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (qr.isDark(r, col)) x.fillRect(ox + (col + 4) * cell, oy + (r + 4) * cell, cell, cell);
-  x.fillStyle = '#2E2A24'; x.font = "400 38px 'Lora', Georgia, serif";
+  x.fillStyle = '#2A201D'; x.font = "500 36px 'Work Sans', sans-serif";
   x.fillText(q.sub, W / 2, oy + real + 80);
-  x.globalAlpha = 0.22; x.fillStyle = '#2E2A24'; x.font = "400 24px 'Lora', Georgia, serif";
-  x.fillText('LunaDoggyBru Studios', W / 2, H - 80);
+  x.globalAlpha = 0.35; x.fillStyle = '#F1E3B3'; x.font = "400 24px 'Work Sans', sans-serif";
+  x.fillText('LunaDoggyBru Studios', W / 2, H - 27);
   x.globalAlpha = 1;
   return c;
 }
